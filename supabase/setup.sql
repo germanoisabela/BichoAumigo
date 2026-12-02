@@ -6,9 +6,8 @@ CREATE TABLE IF NOT EXISTS public.usuarios (
   tipo_conta VARCHAR(20) NOT NULL CHECK (tipo_conta IN ('INDIVIDUAL', 'JURIDICA')),
   perfil_acesso VARCHAR(20) NOT NULL CHECK (perfil_acesso IN ('USUARIO', 'ADMIN')),
   email VARCHAR(150) NOT NULL UNIQUE,
-  senha VARCHAR(255),
   telefone VARCHAR(20),
-  documento VARCHAR(20) NOT NULL UNIQUE,
+  documento VARCHAR(20) UNIQUE,
   biografia TEXT,
   ativo BOOLEAN NOT NULL DEFAULT TRUE,
   data_cadastro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -31,7 +30,7 @@ CREATE TABLE IF NOT EXISTS public.usuarios_pj (
 CREATE TABLE IF NOT EXISTS public.fotos_usuario (
   id_foto BIGSERIAL PRIMARY KEY,
   id_usuario BIGINT NOT NULL REFERENCES public.usuarios(id_usuario) ON DELETE CASCADE,
-  url_foto VARCHAR(255) NOT NULL,
+  url_foto TEXT NOT NULL,
   foto_principal BOOLEAN NOT NULL DEFAULT FALSE,
   data_cadastro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -75,6 +74,12 @@ CREATE TABLE IF NOT EXISTS public.racas (
 CREATE INDEX IF NOT EXISTS idx_racas_especie
   ON public.racas(id_especie);
 
+-- Espécies usadas pelo formulário de cadastro. Os nomes são os mesmos das
+-- categorias da Home (`src/constants/categories.js`).
+INSERT INTO public.especies (nome_especie)
+VALUES ('Cachorro'), ('Gato'), ('Ave'), ('Peixe'), ('Outros')
+ON CONFLICT (nome_especie) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS public.pets (
   id_pet BIGSERIAL PRIMARY KEY,
   id_usuario BIGINT NOT NULL REFERENCES public.usuarios(id_usuario) ON DELETE CASCADE,
@@ -96,10 +101,18 @@ CREATE INDEX IF NOT EXISTS idx_pets_especie
 CREATE INDEX IF NOT EXISTS idx_pets_raca
   ON public.pets(id_raca);
 
+-- Campos adicionados para o cadastro pela interface. `raca_texto` aceita raças
+-- que ainda não existem em public.racas (ex.: "SRD - Sem Raça Definida").
+ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS raca_texto VARCHAR(100);
+ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS saude TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS bairro VARCHAR(80);
+ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS cidade VARCHAR(80);
+ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS estado CHAR(2);
+
 CREATE TABLE IF NOT EXISTS public.fotos_pet (
   id_foto BIGSERIAL PRIMARY KEY,
   id_pet BIGINT NOT NULL REFERENCES public.pets(id_pet) ON DELETE CASCADE,
-  url_foto VARCHAR(255) NOT NULL,
+  url_foto TEXT NOT NULL,
   foto_principal BOOLEAN NOT NULL DEFAULT FALSE,
   data_cadastro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -127,10 +140,46 @@ CREATE INDEX IF NOT EXISTS idx_registros_contato_pet
 CREATE INDEX IF NOT EXISTS idx_registros_contato_usuario
   ON public.registros_contato(id_usuario_interessado);
 
--- A senha deve ser gerenciada pelo Supabase Auth, não por esta tabela.
-ALTER TABLE public.usuarios ALTER COLUMN senha DROP NOT NULL;
-COMMENT ON COLUMN public.usuarios.senha IS
-  'Não usar para autenticação. Senhas são gerenciadas pelo Supabase Auth.';
+-- Senhas são gerenciadas pelo Supabase Auth. A coluna antiga é removida
+-- para não guardar credenciais fora do Auth.
+ALTER TABLE public.usuarios DROP COLUMN IF EXISTS senha;
+
+-- CPF/CNPJ passa a ser opcional: o Supabase Auth pode criar o usuário antes de
+-- a pessoa completar o perfil. O UNIQUE continua valendo quando há valor
+-- (vários NULL são permitidos).
+ALTER TABLE public.usuarios ALTER COLUMN documento DROP NOT NULL;
+
+-- A view pets_publicos depende das colunas de foto, então precisa ser removida
+-- antes de mudar o tipo delas. Ela é recriada mais abaixo.
+DROP VIEW IF EXISTS public.pets_publicos;
+
+-- URLs do Supabase Storage podem passar de 255 caracteres (principalmente
+-- URLs assinadas). TEXT evita truncamento. Só altera se ainda for VARCHAR.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'fotos_usuario'
+      AND column_name = 'url_foto'
+      AND data_type <> 'text'
+  ) THEN
+    ALTER TABLE public.fotos_usuario ALTER COLUMN url_foto TYPE TEXT;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'fotos_pet'
+      AND column_name = 'url_foto'
+      AND data_type <> 'text'
+  ) THEN
+    ALTER TABLE public.fotos_pet ALTER COLUMN url_foto TYPE TEXT;
+  END IF;
+END
+$$;
 
 -- Liga o usuário do app ao UUID do Supabase Auth para as políticas de proprietário.
 ALTER TABLE public.usuarios
@@ -157,7 +206,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_auth_user_id
 
 -- Perfil público dos anúncios. Não retorna e-mail, documento, senha,
 -- logradouro, número, complemento nem CEP.
-CREATE OR REPLACE VIEW public.pets_publicos
+-- A view antiga foi removida antes dos ALTERs de tipo das colunas de foto.
+CREATE VIEW public.pets_publicos
 WITH (security_invoker = false)
 AS
 SELECT
@@ -170,8 +220,9 @@ SELECT
   p.descricao,
   p.status_pet,
   p.data_cadastro,
+  p.saude,
   e.nome_especie,
-  r.nome_raca,
+  COALESCE(r.nome_raca, p.raca_texto) AS nome_raca,
   (
     SELECT fp.url_foto
     FROM public.fotos_pet fp
@@ -187,6 +238,20 @@ SELECT
     ),
     ARRAY[]::VARCHAR[]
   ) AS galeria,
+  COALESCE(
+    NULLIF(
+      CONCAT_WS(
+        ' · ',
+        NULLIF(BTRIM(p.bairro), ''),
+        NULLIF(
+          CONCAT_WS(', ', NULLIF(BTRIM(p.cidade), ''), NULLIF(BTRIM(p.estado), '')),
+          ''
+        )
+      ),
+      ''
+    ),
+    'Localização não informada'
+  ) AS localizacao,
   u.tipo_conta AS responsavel_tipo_conta,
   CASE
     WHEN u.tipo_conta = 'JURIDICA' THEN
@@ -237,6 +302,62 @@ LEFT JOIN LATERAL (
   LIMIT 1
 ) endereco ON TRUE;
 
+-- Perfil público de cada responsável, mesmo quando ele ainda não anunciou
+-- nenhum pet. Não retorna e-mail, documento nem endereço exato.
+DROP VIEW IF EXISTS public.responsaveis_publicos;
+CREATE VIEW public.responsaveis_publicos
+WITH (security_invoker = false)
+AS
+SELECT
+  u.id_usuario,
+  u.tipo_conta AS responsavel_tipo_conta,
+  CASE
+    WHEN u.tipo_conta = 'JURIDICA' THEN
+      COALESCE(NULLIF(BTRIM(upj.nome_fantasia), ''), NULLIF(BTRIM(upj.razao_social), ''), 'Instituição')
+    ELSE
+      COALESCE(NULLIF(BTRIM(CONCAT_WS(' ', upf.nome, upf.sobrenome)), ''), 'Responsável')
+  END AS responsavel_nome,
+  CASE
+    WHEN u.tipo_conta = 'JURIDICA' THEN 'Organização de proteção animal'
+    ELSE 'Protetor independente'
+  END AS responsavel_descricao,
+  u.biografia AS responsavel_biografia,
+  u.telefone AS responsavel_telefone,
+  foto_usuario.url_foto AS responsavel_imagem,
+  COALESCE(
+    NULLIF(
+      CONCAT_WS(
+        ' · ',
+        NULLIF(BTRIM(endereco.bairro), ''),
+        NULLIF(
+          CONCAT_WS(', ', NULLIF(BTRIM(endereco.cidade), ''), NULLIF(BTRIM(endereco.estado), '')),
+          ''
+        )
+      ),
+      ''
+    ),
+    'Localização não informada'
+  ) AS responsavel_localizacao
+FROM public.usuarios u
+LEFT JOIN public.usuarios_pf upf ON upf.id_usuario = u.id_usuario
+LEFT JOIN public.usuarios_pj upj ON upj.id_usuario = u.id_usuario
+LEFT JOIN LATERAL (
+  SELECT fu.url_foto
+  FROM public.fotos_usuario fu
+  WHERE fu.id_usuario = u.id_usuario
+  ORDER BY fu.foto_principal DESC, fu.data_cadastro, fu.id_foto
+  LIMIT 1
+) foto_usuario ON TRUE
+LEFT JOIN LATERAL (
+  SELECT en.bairro, en.cidade, en.estado
+  FROM public.usuario_enderecos ue
+  JOIN public.enderecos en ON en.id_endereco = ue.id_endereco
+  WHERE ue.id_usuario = u.id_usuario
+  ORDER BY ue.e_principal DESC, ue.id_endereco
+  LIMIT 1
+) endereco ON TRUE
+WHERE u.ativo = TRUE;
+
 CREATE OR REPLACE FUNCTION public.usuario_e_dono(p_id_usuario BIGINT)
 RETURNS BOOLEAN
 LANGUAGE SQL
@@ -254,6 +375,115 @@ $$;
 
 REVOKE ALL ON FUNCTION public.usuario_e_dono(BIGINT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.usuario_e_dono(BIGINT) TO authenticated;
+
+-- Cria automaticamente a linha em public.usuarios quando alguém se cadastra
+-- pelo Supabase Auth, vinculando pelo auth_user_id. Os dados opcionais vêm de
+-- signUp({ options: { data: { tipo_conta, documento, telefone, nome,
+-- data_nascimento, genero, biografia } } }).
+-- Se o documento já existir em outro cadastro, o signup NÃO é bloqueado.
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_tipo TEXT;
+  v_documento TEXT;
+  v_telefone TEXT;
+  v_nome TEXT;
+  v_sobrenome TEXT;
+  v_genero TEXT;
+  v_data_nascimento DATE;
+BEGIN
+  -- usuarios.email é NOT NULL UNIQUE; sem e-mail não há linha a criar.
+  IF NEW.email IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  v_tipo := CASE
+    WHEN NEW.raw_user_meta_data ->> 'tipo_conta' IN ('JURIDICA', 'entity') THEN 'JURIDICA'
+    ELSE 'INDIVIDUAL'
+  END;
+  v_documento := LEFT(NULLIF(BTRIM(COALESCE(
+    NEW.raw_user_meta_data ->> 'documento',
+    NEW.raw_user_meta_data ->> 'cpf',
+    NEW.raw_user_meta_data ->> 'cnpj'
+  )), ''), 20);
+  v_telefone := LEFT(NULLIF(BTRIM(COALESCE(
+    NEW.raw_user_meta_data ->> 'telefone',
+    NEW.raw_user_meta_data ->> 'mobile'
+  )), ''), 20);
+  v_nome := NULLIF(BTRIM(COALESCE(
+    NEW.raw_user_meta_data ->> 'nome',
+    NEW.raw_user_meta_data ->> 'name',
+    NEW.raw_user_meta_data ->> 'full_name'
+  )), '');
+  v_genero := LEFT(NULLIF(BTRIM(NEW.raw_user_meta_data ->> 'genero'), ''), 20);
+
+  BEGIN
+    v_data_nascimento := NULLIF(
+      BTRIM(NEW.raw_user_meta_data ->> 'data_nascimento'),
+      ''
+    )::DATE;
+  EXCEPTION
+    WHEN others THEN
+      -- Data inválida no formulário não pode impedir o cadastro.
+      v_data_nascimento := NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.usuarios AS u (
+      tipo_conta, perfil_acesso, email, telefone, documento, biografia, auth_user_id
+    )
+    VALUES (
+      v_tipo, 'USUARIO', NEW.email, v_telefone, v_documento,
+      NEW.raw_user_meta_data ->> 'biografia', NEW.id
+    )
+    ON CONFLICT (email) DO UPDATE
+      SET auth_user_id = EXCLUDED.auth_user_id
+      WHERE u.auth_user_id IS NULL;
+  EXCEPTION
+    WHEN unique_violation THEN
+      -- Documento já vinculado a outro usuário: não derruba o signup.
+      NULL;
+  END;
+
+  IF v_nome IS NOT NULL THEN
+    IF v_tipo = 'JURIDICA' THEN
+      INSERT INTO public.usuarios_pj (id_usuario, razao_social)
+      SELECT u.id_usuario, LEFT(v_nome, 150)
+      FROM public.usuarios u
+      WHERE u.auth_user_id = NEW.id
+      ON CONFLICT (id_usuario) DO NOTHING;
+    ELSE
+      v_sobrenome := NULLIF(
+        BTRIM(SUBSTR(v_nome, LENGTH(SPLIT_PART(v_nome, ' ', 1)) + 1)),
+        ''
+      );
+      INSERT INTO public.usuarios_pf (
+        id_usuario, nome, sobrenome, genero, data_nascimento
+      )
+      SELECT
+        u.id_usuario,
+        LEFT(SPLIT_PART(v_nome, ' ', 1), 100),
+        LEFT(COALESCE(v_sobrenome, ''), 100),
+        v_genero,
+        v_data_nascimento
+      FROM public.usuarios u
+      WHERE u.auth_user_id = NEW.id
+      ON CONFLICT (id_usuario) DO NOTHING;
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 ALTER TABLE public.usuarios ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.usuarios_pf ENABLE ROW LEVEL SECURITY;
@@ -288,16 +518,34 @@ FROM anon, authenticated;
 REVOKE ALL ON public.pets_publicos FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.pets_publicos TO anon, authenticated;
 
-GRANT SELECT ON public.pets TO anon, authenticated;
+REVOKE ALL ON public.responsaveis_publicos FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.responsaveis_publicos TO anon, authenticated;
+
+-- A leitura pública acontece pela view pets_publicos. O acesso direto à tabela
+-- pets fica só para autenticados e, nas escritas, limitado ao dono pela policy.
+GRANT SELECT ON public.pets TO authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.pets TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.pets_id_pet_seq TO authenticated;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.fotos_pet TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.fotos_pet_id_foto_seq TO authenticated;
 
+-- Remove a policy antiga que liberava a tabela pets inteira para anônimos.
 DROP POLICY IF EXISTS pets_public_read ON public.pets;
-CREATE POLICY pets_public_read
-  ON public.pets
+
+-- Espécies e raças são dados de referência: leitura pública.
+GRANT SELECT ON public.especies, public.racas TO anon, authenticated;
+
+DROP POLICY IF EXISTS especies_public_read ON public.especies;
+CREATE POLICY especies_public_read
+  ON public.especies
+  FOR SELECT
+  TO anon, authenticated
+  USING (TRUE);
+
+DROP POLICY IF EXISTS racas_public_read ON public.racas;
+CREATE POLICY racas_public_read
+  ON public.racas
   FOR SELECT
   TO anon, authenticated
   USING (TRUE);
@@ -331,3 +579,174 @@ CREATE POLICY fotos_pet_owner_manage
         AND public.usuario_e_dono(p.id_usuario)
     )
   );
+
+-- ============================================================
+-- Perfil, fotos, favoritos e contatos do próprio usuário
+-- ============================================================
+-- A linha em usuarios é criada pelo trigger on_auth_user_created. O usuário
+-- só pode ler a própria linha e atualizar telefone/biografia (grants por
+-- coluna abaixo impedem mudar perfil_acesso, tipo_conta ou ativo).
+GRANT SELECT ON public.usuarios TO authenticated;
+GRANT UPDATE (telefone, biografia) ON public.usuarios TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE ON public.usuarios_pf TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.usuarios_pj TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.fotos_usuario TO authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.fotos_usuario_id_foto_seq TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.favoritos TO authenticated;
+
+GRANT SELECT, INSERT ON public.registros_contato TO authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.registros_contato_id_registro_seq TO authenticated;
+
+DROP POLICY IF EXISTS usuarios_self_select ON public.usuarios;
+CREATE POLICY usuarios_self_select
+  ON public.usuarios
+  FOR SELECT
+  TO authenticated
+  USING (auth_user_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS usuarios_self_update ON public.usuarios;
+CREATE POLICY usuarios_self_update
+  ON public.usuarios
+  FOR UPDATE
+  TO authenticated
+  USING (auth_user_id = (SELECT auth.uid()))
+  WITH CHECK (auth_user_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS usuarios_pf_self_manage ON public.usuarios_pf;
+CREATE POLICY usuarios_pf_self_manage
+  ON public.usuarios_pf
+  FOR ALL
+  TO authenticated
+  USING (public.usuario_e_dono(id_usuario))
+  WITH CHECK (public.usuario_e_dono(id_usuario));
+
+DROP POLICY IF EXISTS usuarios_pj_self_manage ON public.usuarios_pj;
+CREATE POLICY usuarios_pj_self_manage
+  ON public.usuarios_pj
+  FOR ALL
+  TO authenticated
+  USING (public.usuario_e_dono(id_usuario))
+  WITH CHECK (public.usuario_e_dono(id_usuario));
+
+DROP POLICY IF EXISTS fotos_usuario_self_manage ON public.fotos_usuario;
+CREATE POLICY fotos_usuario_self_manage
+  ON public.fotos_usuario
+  FOR ALL
+  TO authenticated
+  USING (public.usuario_e_dono(id_usuario))
+  WITH CHECK (public.usuario_e_dono(id_usuario));
+
+DROP POLICY IF EXISTS favoritos_self_manage ON public.favoritos;
+CREATE POLICY favoritos_self_manage
+  ON public.favoritos
+  FOR ALL
+  TO authenticated
+  USING (public.usuario_e_dono(id_usuario))
+  WITH CHECK (public.usuario_e_dono(id_usuario));
+
+DROP POLICY IF EXISTS registros_contato_self_select ON public.registros_contato;
+CREATE POLICY registros_contato_self_select
+  ON public.registros_contato
+  FOR SELECT
+  TO authenticated
+  USING (
+    id_usuario_interessado IS NOT NULL
+    AND public.usuario_e_dono(id_usuario_interessado)
+  );
+
+DROP POLICY IF EXISTS registros_contato_self_insert ON public.registros_contato;
+CREATE POLICY registros_contato_self_insert
+  ON public.registros_contato
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    id_usuario_interessado IS NULL
+    OR public.usuario_e_dono(id_usuario_interessado)
+  );
+
+-- ============================================================
+-- Fotos dos animais (Supabase Storage)
+-- ============================================================
+-- O bucket é público para leitura (as URLs aparecem nos anúncios). O envio e
+-- a remoção ficam restritos ao dono: o primeiro diretório do caminho é o UUID
+-- do usuário no Supabase Auth, enviado por src/services/petsService.js.
+-- O bloco só executa em projetos Supabase (a validação local usa PGlite, que
+-- não possui o schema storage).
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.schemata WHERE schema_name = 'storage'
+  ) THEN
+    INSERT INTO storage.buckets (id, name, public)
+    VALUES ('pets', 'pets', TRUE)
+    ON CONFLICT (id) DO UPDATE SET public = EXCLUDED.public;
+
+    EXECUTE 'DROP POLICY IF EXISTS pets_storage_public_read ON storage.objects';
+    EXECUTE $policy$
+      CREATE POLICY pets_storage_public_read
+        ON storage.objects
+        FOR SELECT
+        USING (bucket_id = 'pets')
+    $policy$;
+
+    EXECUTE 'DROP POLICY IF EXISTS pets_storage_owner_insert ON storage.objects';
+    EXECUTE $policy$
+      CREATE POLICY pets_storage_owner_insert
+        ON storage.objects
+        FOR INSERT
+        TO authenticated
+        WITH CHECK (
+          bucket_id = 'pets'
+          AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+        )
+    $policy$;
+
+    EXECUTE 'DROP POLICY IF EXISTS pets_storage_owner_update ON storage.objects';
+    EXECUTE $policy$
+      CREATE POLICY pets_storage_owner_update
+        ON storage.objects
+        FOR UPDATE
+        TO authenticated
+        USING (
+          bucket_id = 'pets'
+          AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+        )
+        WITH CHECK (
+          bucket_id = 'pets'
+          AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+        )
+    $policy$;
+
+    EXECUTE 'DROP POLICY IF EXISTS pets_storage_owner_delete ON storage.objects';
+    EXECUTE $policy$
+      CREATE POLICY pets_storage_owner_delete
+        ON storage.objects
+        FOR DELETE
+        TO authenticated
+        USING (
+          bucket_id = 'pets'
+          AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+        )
+    $policy$;
+  END IF;
+END
+$$;
+
+-- ============================================================
+-- Contas que já existiam no Auth antes deste script
+-- ============================================================
+-- O trigger on_auth_user_created só vale para cadastros novos. Se você já
+-- tinha usuários em auth.users, rode o UPDATE abaixo UMA vez para vinculá-los
+-- pelo e-mail. Ele não sobrescreve vínculos existentes.
+--
+-- UPDATE public.usuarios u
+-- SET auth_user_id = a.id
+-- FROM auth.users a
+-- WHERE u.email = a.email
+--   AND u.auth_user_id IS NULL
+--   AND NOT EXISTS (
+--     SELECT 1 FROM public.usuarios u2 WHERE u2.auth_user_id = a.id
+--   );

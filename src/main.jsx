@@ -11,12 +11,15 @@ import './styles/contact.css';
 
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthProvider.jsx';
+import { FavoritesProvider } from './context/FavoritesProvider.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <FavoritesProvider>
+          <App />
+        </FavoritesProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

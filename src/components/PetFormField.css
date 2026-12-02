@@ -1,0 +1,90 @@
+.pet-form-field {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  color: #3d352a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pet-form-field > label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.3;
+}
+
+.pet-form-required {
+  color: var(--color-orange-dark);
+  font-weight: 900;
+}
+
+.pet-form-field input,
+.pet-form-field select,
+.pet-form-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e0d3bd;
+  border-radius: 10px;
+  background: #fffefa;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.pet-form-field textarea {
+  min-height: 132px;
+  padding: 10px 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.pet-form-field input:focus,
+.pet-form-field select:focus,
+.pet-form-field textarea:focus {
+  border-color: var(--color-orange);
+  box-shadow: 0 0 0 3px rgba(236, 159, 37, 0.16);
+  outline: none;
+}
+
+.pet-form-field input::placeholder,
+.pet-form-field textarea::placeholder {
+  color: #a79b89;
+}
+
+.pet-form-field.has-error input,
+.pet-form-field.has-error select,
+.pet-form-field.has-error textarea {
+  border-color: #c67a69;
+  background: #fff9f6;
+}
+
+.pet-form-field.has-error input:focus,
+.pet-form-field.has-error select:focus,
+.pet-form-field.has-error textarea:focus {
+  box-shadow: 0 0 0 3px rgba(198, 122, 105, 0.16);
+}
+
+.pet-form-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.pet-form-error {
+  margin: 0;
+  color: #9e3e32;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.4;
+}

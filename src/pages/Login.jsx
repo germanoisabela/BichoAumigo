@@ -1,30 +1,74 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { AuthBrand, AuthTopbar } from '../components/AuthHeader';
-import { ACCOUNT_TYPES } from '../constants/accountTypes';
+import { Loading } from '../components/Loading';
 import { useAuth } from '../hooks/useAuth';
+import { getAuthErrorMessage, requestPasswordReset } from '../services/authService';
 import './Auth.css';
 
 export function Login() {
-  const { isAuthenticated, signIn } = useAuth();
+  const { isAuthenticated, loading, signIn } = useAuth();
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [accountType, setAccountType] = useState(ACCOUNT_TYPES.INDIVIDUAL);
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [message, setMessage] = useState('');
+  const [messageKind, setMessageKind] = useState('error');
 
   // Já está logado? Vai direto para a página que queria abrir (ou para a home).
+  if (loading) {
+    return (
+      <div className="auth-page">
+        <AuthTopbar />
+        <main className="login-panel">
+          <Loading label="Verificando sua sessão..." />
+        </main>
+      </div>
+    );
+  }
+
   if (isAuthenticated) {
     return <Navigate to={location.state?.from ?? '/'} replace />;
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setMessage('');
+    setMessageKind('error');
+    setSubmitting(true);
+
     try {
-      await signIn(accountType);
-    } catch {
-      setMessage('Não foi possível entrar agora. Tente novamente em instantes.');
+      await signIn({ email: email.trim(), password });
+    } catch (error) {
+      setMessage(getAuthErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    setMessage('');
+    setMessageKind('error');
+
+    if (!email.trim()) {
+      setMessage('Digite seu e-mail no campo acima para receber o link de recuperação.');
+      return;
+    }
+
+    setResetting(true);
+
+    try {
+      await requestPasswordReset(email.trim());
+      setMessageKind('success');
+      setMessage(
+        'Se este e-mail estiver cadastrado, você receberá um link para redefinir a senha.',
+      );
+    } catch (error) {
+      setMessage(getAuthErrorMessage(error));
+    } finally {
+      setResetting(false);
     }
   }
 
@@ -32,7 +76,9 @@ export function Login() {
     <div className="auth-page">
       <AuthTopbar />
       <main className="login-panel">
-        <div className="login-brand-lockup"><AuthBrand /></div>
+        <div className="login-brand-lockup">
+          <AuthBrand />
+        </div>
         <p className="auth-eyebrow">Seu próximo encontro começa aqui</p>
         <h1>Entre na sua conta</h1>
 
@@ -61,37 +107,47 @@ export function Login() {
               onChange={(event) => setPassword(event.target.value)}
               required
             />
-            <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword(!showPassword)}
+            >
               {showPassword ? 'Ocultar' : 'Mostrar'}
             </button>
           </label>
 
-          <fieldset className="login-account-type">
-            <legend>Acessar demonstração como</legend>
-            <label>
-              <input type="radio" name="loginAccountType" value={ACCOUNT_TYPES.INDIVIDUAL} checked={accountType === ACCOUNT_TYPES.INDIVIDUAL} onChange={() => setAccountType(ACCOUNT_TYPES.INDIVIDUAL)} />
-              <span>Pessoa</span>
-            </label>
-            <label>
-              <input type="radio" name="loginAccountType" value={ACCOUNT_TYPES.ENTITY} checked={accountType === ACCOUNT_TYPES.ENTITY} onChange={() => setAccountType(ACCOUNT_TYPES.ENTITY)} />
-              <span>ONG</span>
-            </label>
-          </fieldset>
-
-          <button className="forgot-password" type="button" onClick={() => setMessage('A recuperação de senha será conectada quando o sistema de contas estiver configurado.')}>
-            Esqueci minha senha
+          <button
+            className="forgot-password"
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={submitting || resetting}
+          >
+            {resetting ? 'Enviando link...' : 'Esqueci minha senha'}
           </button>
-          {message && <p className="auth-feedback" role="status">{message}</p>}
 
-          <button className="auth-submit" type="submit">Entrar</button>
+          {message && (
+            <p
+              className={`auth-feedback${messageKind === 'success' ? ' is-success' : ''}`}
+              role="status"
+            >
+              {message}
+            </p>
+          )}
+
+          <button className="auth-submit" type="submit" disabled={submitting || resetting}>
+            {submitting ? 'Entrando...' : 'Entrar'}
+          </button>
         </form>
 
         <p className="auth-switch-copy">
           Ainda não tem conta?{' '}
-          <Link className="auth-text-button" to="/cadastro">Criar conta</Link>
+          <Link className="auth-text-button" to="/cadastro">
+            Criar conta
+          </Link>
         </p>
-        <p className="auth-legal-copy">Ao continuar, você concorda com os termos de uso e a política de privacidade.</p>
-        <p className="auth-demo-note">Protótipo demonstrativo: o login ainda não verifica nem armazena credenciais.</p>
+        <p className="auth-legal-copy">
+          Ao continuar, você concorda com os termos de uso e a política de privacidade.
+        </p>
       </main>
     </div>
   );

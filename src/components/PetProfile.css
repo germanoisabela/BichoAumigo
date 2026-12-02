@@ -55,6 +55,17 @@
 	cursor: pointer;
 }
 
+.profile-heart.is-favorite {
+	border-color: rgba(192, 90, 66, 0.45);
+	background: #fff4ee;
+	color: #c05a42;
+}
+
+.profile-heart:focus-visible {
+	outline: 2px solid var(--color-orange-dark);
+	outline-offset: 2px;
+}
+
 .profile-photo-count {
 	position: absolute;
 	left: 18px;
@@ -111,6 +122,36 @@
 .profile-about,
 .profile-facts {
 	margin-top: 16px;
+}
+
+.profile-health {
+	margin-top: 16px;
+}
+
+.profile-health h2 {
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: 19px;
+	font-weight: 900;
+}
+
+.profile-health ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.profile-health li {
+	padding: 5px 9px;
+	border: 1px solid #e3d4bb;
+	border-radius: 999px;
+	background: #fff8e9;
+	color: #75430f;
+	font-size: 9px;
+	font-weight: 700;
 }
 
 .profile-about h2,

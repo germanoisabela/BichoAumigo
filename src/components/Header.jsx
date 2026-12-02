@@ -1,16 +1,21 @@
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
+import { useFavorites } from '../hooks/useFavorites';
 import './Header.css';
 
-const ORGANIZATIONS_PATH = '/responsavel/ong-patas-amigas';
+const ORGANIZATIONS_PATH = '/ongs';
 
 export function Header({ search, onSearchChange }) {
   const { signOut } = useAuth();
+  const { count: favoritesCount } = useFavorites();
   const navigate = useNavigate();
 
-  function handleSignOut() {
-    navigate('/entrar', { replace: true });
-    signOut();
+  async function handleSignOut() {
+    try {
+      await signOut();
+    } finally {
+      navigate('/entrar', { replace: true });
+    }
   }
 
   return (
@@ -49,8 +54,23 @@ export function Header({ search, onSearchChange }) {
           >
             <span aria-hidden="true">↪</span> Sair
           </button>
-          <Link className="favorite-button" to="/favoritos" aria-label="Favoritos">
-            ♥
+          <Link
+            className="favorite-button"
+            to="/favoritos"
+            aria-label={
+              favoritesCount > 0
+                ? `Favoritos, ${favoritesCount} ${
+                    favoritesCount === 1 ? 'animal salvo' : 'animais salvos'
+                  }`
+                : 'Favoritos'
+            }
+          >
+            <span aria-hidden="true">♥</span>
+            {favoritesCount > 0 && (
+              <span className="favorite-count" aria-hidden="true">
+                {favoritesCount > 99 ? '99+' : favoritesCount}
+              </span>
+            )}
           </Link>
         </div>
       </div>
@@ -59,6 +79,7 @@ export function Header({ search, onSearchChange }) {
         <Link to="/">Início</Link>
         <Link to="/#pets">Animais</Link>
         <Link to={ORGANIZATIONS_PATH}>ONGs</Link>
+        <Link to="/meus-animais">Meus animais</Link>
         <a href="#duvidas">Dúvidas</a>
         <Link to="/#pets" className="nav-cta">
           Quero adotar

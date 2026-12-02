@@ -1,44 +1,87 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { AuthBrand, AuthTopbar } from '../components/AuthHeader';
+import { Loading } from '../components/Loading';
 import { ACCOUNT_TYPES } from '../constants/accountTypes';
 import { useAuth } from '../hooks/useAuth';
+import { getAuthErrorMessage } from '../services/authService';
 import { getPasswordChecks } from '../utils/password';
 import './Auth.css';
 
 export function Register() {
-  const { isAuthenticated, register } = useAuth();
+  const { isAuthenticated, loading, register } = useAuth();
   const [accountType, setAccountType] = useState(ACCOUNT_TYPES.INDIVIDUAL);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const passwordChecks = getPasswordChecks(password);
 
-  // Conta criada (já está logado)? Vai para a home.
+  if (loading) {
+    return (
+      <div className="auth-page">
+        <AuthTopbar />
+        <main className="login-panel">
+          <Loading label="Verificando sua sessão..." />
+        </main>
+      </div>
+    );
+  }
+
+  // Conta criada e já logada? Vai para a home.
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setError('');
+    setSuccess('');
+
     if (password !== confirmPassword) {
       setError('As senhas não coincidem. Confira os dois campos.');
       return;
     }
-    setError('');
+
     const formData = new FormData(event.currentTarget);
     const isOrganization = accountType === ACCOUNT_TYPES.ENTITY;
+    const name = String(
+      formData.get(isOrganization ? 'organizationName' : 'fullName') ?? '',
+    ).trim();
+    const email = String(formData.get('email') ?? '').trim();
+    const documento = String(formData.get(isOrganization ? 'cnpj' : 'cpf') ?? '').trim();
+    const mobile = String(formData.get('mobile') ?? '').trim();
+    const phone = String(formData.get('phone') ?? '').trim();
+    const birthDate = String(formData.get('birthDate') ?? '').trim();
+    const gender = String(formData.get('gender') ?? '').trim();
+
+    setSubmitting(true);
 
     try {
-      await register({
+      const result = await register({
         accountType,
-        name: String(formData.get(isOrganization ? 'organizationName' : 'fullName')),
-        mobile: String(formData.get('mobile') ?? ''),
+        name,
+        email,
+        password,
+        documento,
+        mobile,
+        phone,
+        birthDate,
+        gender,
       });
-    } catch {
-      setError('Não foi possível criar a conta agora. Tente novamente em instantes.');
+
+      if (!result.session) {
+        setSuccess(
+          `Conta criada! Enviamos um link de confirmação para ${email}. Confirme o e-mail antes de entrar.`,
+        );
+      }
+    } catch (submitError) {
+      setError(getAuthErrorMessage(submitError));
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -57,11 +100,23 @@ export function Register() {
           <fieldset className="account-type-fieldset">
             <legend>Tipo de cadastro</legend>
             <label>
-              <input type="radio" name="accountType" value={ACCOUNT_TYPES.INDIVIDUAL} checked={accountType === ACCOUNT_TYPES.INDIVIDUAL} onChange={() => setAccountType(ACCOUNT_TYPES.INDIVIDUAL)} />
+              <input
+                type="radio"
+                name="accountType"
+                value={ACCOUNT_TYPES.INDIVIDUAL}
+                checked={accountType === ACCOUNT_TYPES.INDIVIDUAL}
+                onChange={() => setAccountType(ACCOUNT_TYPES.INDIVIDUAL)}
+              />
               <span>Pessoa física</span>
             </label>
             <label>
-              <input type="radio" name="accountType" value={ACCOUNT_TYPES.ENTITY} checked={accountType === ACCOUNT_TYPES.ENTITY} onChange={() => setAccountType(ACCOUNT_TYPES.ENTITY)} />
+              <input
+                type="radio"
+                name="accountType"
+                value={ACCOUNT_TYPES.ENTITY}
+                checked={accountType === ACCOUNT_TYPES.ENTITY}
+                onChange={() => setAccountType(ACCOUNT_TYPES.ENTITY)}
+              />
               <span>ONG ou entidade</span>
             </label>
           </fieldset>
@@ -70,11 +125,22 @@ export function Register() {
             <>
               <label className="auth-labeled-field">
                 <span>Nome completo</span>
-                <input name="fullName" autoComplete="name" placeholder="Digite seu nome completo" required />
+                <input
+                  name="fullName"
+                  autoComplete="name"
+                  placeholder="Digite seu nome completo"
+                  required
+                />
               </label>
               <label className="auth-labeled-field">
                 <span>CPF</span>
-                <input name="cpf" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" required />
+                <input
+                  name="cpf"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="000.000.000-00"
+                  required
+                />
               </label>
               <div className="auth-field-row">
                 <label className="auth-labeled-field">
@@ -82,7 +148,9 @@ export function Register() {
                   <input type="date" name="birthDate" autoComplete="bday" required />
                 </label>
                 <label className="auth-labeled-field">
-                  <span>Gênero <small>(opcional)</small></span>
+                  <span>
+                    Gênero <small>(opcional)</small>
+                  </span>
                   <select name="gender" defaultValue="">
                     <option value="">Prefiro não informar</option>
                     <option value="woman">Mulher</option>
@@ -97,30 +165,51 @@ export function Register() {
             <>
               <label className="auth-labeled-field">
                 <span>Nome da ONG ou entidade</span>
-                <input name="organizationName" autoComplete="organization" placeholder="Digite o nome da instituição" required />
+                <input
+                  name="organizationName"
+                  autoComplete="organization"
+                  placeholder="Digite o nome da instituição"
+                  required
+                />
               </label>
               <label className="auth-labeled-field">
                 <span>CNPJ</span>
-                <input name="cnpj" inputMode="numeric" autoComplete="off" placeholder="00.000.000/0000-00" required />
-              </label>
-              <label className="auth-labeled-field">
-                <span>Nome da pessoa responsável</span>
-                <input name="contactName" autoComplete="name" placeholder="Quem representa a instituição?" required />
+                <input
+                  name="cnpj"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="00.000.000/0000-00"
+                  required
+                />
               </label>
             </>
           )}
 
           <label className="auth-labeled-field">
             <span>E-mail</span>
-            <input type="email" name="email" autoComplete="email" placeholder="voce@exemplo.com" required />
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              placeholder="voce@exemplo.com"
+              required
+            />
           </label>
           <div className="auth-field-row">
             <label className="auth-labeled-field">
               <span>Celular</span>
-              <input type="tel" name="mobile" autoComplete="tel" placeholder="(00) 00000-0000" required />
+              <input
+                type="tel"
+                name="mobile"
+                autoComplete="tel"
+                placeholder="(00) 00000-0000"
+                required
+              />
             </label>
             <label className="auth-labeled-field">
-              <span>Telefone <small>(opcional)</small></span>
+              <span>
+                Telefone <small>(opcional)</small>
+              </span>
               <input type="tel" name="phone" placeholder="(00) 0000-0000" />
             </label>
           </div>
@@ -153,7 +242,11 @@ export function Register() {
               />
             </label>
           </div>
-          <button type="button" className="password-toggle registration-password-toggle" onClick={() => setShowPassword(!showPassword)}>
+          <button
+            type="button"
+            className="password-toggle registration-password-toggle"
+            onClick={() => setShowPassword(!showPassword)}
+          >
             {showPassword ? 'Ocultar senhas' : 'Mostrar senhas'}
           </button>
 
@@ -161,26 +254,44 @@ export function Register() {
             <strong>Requisitos da senha</strong>
             <ul>
               {passwordChecks.map((check) => (
-                <li className={check.valid ? 'requirement-met' : ''} key={check.label}>{check.label}</li>
+                <li className={check.valid ? 'requirement-met' : ''} key={check.label}>
+                  {check.label}
+                </li>
               ))}
             </ul>
           </div>
 
-          {error && <p className="auth-form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="auth-form-error" role="alert">
+              {error}
+            </p>
+          )}
+          {success && (
+            <p className="auth-feedback is-success" role="status">
+              {success}
+            </p>
+          )}
 
           <label className="terms-check">
             <input type="checkbox" name="terms" required />
             <span>Li e concordo com os termos de uso e a política de privacidade.</span>
           </label>
 
-          <button className="auth-submit" type="submit">Criar conta</button>
+          <button className="auth-submit" type="submit" disabled={submitting || Boolean(success)}>
+            {submitting ? 'Criando conta...' : 'Criar conta'}
+          </button>
         </form>
 
         <p className="auth-switch-copy">
           Já tem uma conta?{' '}
-          <Link className="auth-text-button" to="/entrar">Voltar para entrar</Link>
+          <Link className="auth-text-button" to="/entrar">
+            Voltar para entrar
+          </Link>
         </p>
-        <p className="auth-demo-note">Protótipo demonstrativo: os dados não são enviados nem armazenados.</p>
+        <p className="auth-legal-copy">
+          Se a confirmação de e-mail estiver ativa no Supabase, você receberá um link antes do
+          primeiro acesso.
+        </p>
       </main>
     </div>
   );

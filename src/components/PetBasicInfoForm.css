@@ -1,0 +1,315 @@
+.pet-basic-content {
+  display: grid;
+  grid-template-columns: minmax(132px, 0.55fr) minmax(0, 1.8fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.pet-cover-preview {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  border: 1px dashed #d9c8a9;
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #a68b64;
+}
+
+.pet-cover-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pet-cover-preview > span {
+  font-size: 30px;
+}
+
+.pet-cover-preview figcaption {
+  z-index: 1;
+  align-self: end;
+  width: 100%;
+  padding: 8px 6px;
+  background: linear-gradient(transparent, rgba(48, 41, 31, 0.62));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pet-cover-preview:not(.has-photo) figcaption {
+  align-self: center;
+  width: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.pet-basic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 16px;
+}
+
+.pet-field-span-2 {
+  grid-column: 1 / -1;
+}
+
+.pet-age-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 0.55fr);
+  gap: 10px;
+}
+
+/* ---------- Grupos de escolha (sexo, porte e situação) ---------- */
+
+.pet-choice-fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pet-choice-fieldset > legend {
+  padding: 0;
+  color: #3d352a;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pet-choice-fieldset > legend .pet-form-required {
+  margin-left: 4px;
+}
+
+.pet-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pet-segmented label {
+  position: relative;
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid #e0d3bd;
+  border-radius: 10px;
+  background: #fffefa;
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.pet-segmented label > span {
+  color: var(--color-orange-dark);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.pet-segmented label:hover {
+  border-color: #e3bb72;
+  background: #fffbf2;
+}
+
+.pet-segmented label.is-selected {
+  border-color: var(--color-orange);
+  background: #fff6df;
+  box-shadow: 0 0 0 3px rgba(236, 159, 37, 0.12);
+  color: #75430f;
+  font-weight: 800;
+}
+
+.pet-segmented input,
+.pet-size-options input,
+.pet-status-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pet-segmented label:has(input:focus-visible),
+.pet-size-options label:has(input:focus-visible),
+.pet-status-options label:has(input:focus-visible) {
+  outline: 2px solid var(--color-orange-dark);
+  outline-offset: 2px;
+}
+
+/* ---------- Porte ---------- */
+
+.pet-size-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pet-size-options label {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 10px 8px;
+  border: 1px solid #e0d3bd;
+  border-radius: 10px;
+  background: #fffefa;
+  color: var(--color-ink-soft);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.pet-size-options label:hover {
+  border-color: #e3bb72;
+  background: #fffbf2;
+}
+
+.pet-size-options label.is-selected {
+  border-color: var(--color-orange);
+  background: #fff6df;
+  box-shadow: 0 0 0 3px rgba(236, 159, 37, 0.12);
+}
+
+.pet-size-options strong {
+  color: #3d352a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pet-size-options small {
+  color: var(--color-muted);
+  font-size: 9px;
+}
+
+/* ---------- Situação do anúncio ---------- */
+
+.pet-status-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pet-status-options label {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e0d3bd;
+  border-radius: 10px;
+  background: #fffefa;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.pet-status-options label:hover {
+  border-color: #e3bb72;
+  background: #fffbf2;
+}
+
+.pet-status-options label.is-selected {
+  border-color: var(--color-orange);
+  background: #fff6df;
+  box-shadow: 0 0 0 3px rgba(236, 159, 37, 0.12);
+}
+
+.pet-status-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-orange-dark);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.pet-status-copy {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.pet-status-copy strong {
+  color: #3d352a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.pet-status-copy small {
+  color: var(--color-muted);
+  font-size: 8px;
+  line-height: 1.3;
+}
+
+.pet-choice-fieldset.has-error
+  :is(.pet-segmented label, .pet-size-options label, .pet-status-options label) {
+  border-color: #d08a7b;
+  background: #fff8f5;
+}
+
+@media (max-width: 700px) {
+  .pet-basic-content {
+    grid-template-columns: 1fr;
+  }
+
+  .pet-cover-preview {
+    position: static;
+    width: 112px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    justify-self: center;
+  }
+
+  .pet-basic-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .pet-field-span-2 {
+    grid-column: auto;
+  }
+
+  .pet-size-options,
+  .pet-status-options {
+    grid-template-columns: 1fr;
+  }
+
+  .pet-status-options label {
+    align-items: center;
+  }
+}

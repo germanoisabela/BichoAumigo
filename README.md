@@ -9,9 +9,10 @@ pessoas que querem adotar.
 
 ## Situação atual
 
-Os serviços do catálogo e dos perfis de animais/responsáveis estão conectados ao Supabase. Para
-exibir conteúdo, ainda é necessário executar o script de configuração e importar os registros
-reais. O login continua demonstrativo; favoritos e cadastro de animais ainda não gravam no banco.
+O catálogo, os perfis de animais/responsáveis e o login/cadastro estão conectados ao Supabase.
+Para exibir conteúdo, ainda é necessário executar o script de configuração e importar os registros
+reais. Os favoritos ficam salvos no navegador (por usuário) e podem ser migrados para a tabela
+`favoritos`. Cadastro de animais e edição de perfil ainda não gravam no banco.
 
 ## Tecnologias
 
@@ -35,12 +36,30 @@ npm run dev        # abre o site em modo de desenvolvimento (endereço mostrado 
    enviado ao Git.
 2. No Supabase, abra **SQL Editor**, execute [`supabase/setup.sql`](./supabase/setup.sql) e
    importe os registros reais de usuários, espécies, raças, pets e fotos. O script cria tabelas
-   que estiverem faltando, ativa RLS e cria a view pública usada pelo catálogo.
-3. Reinicie `npm run dev` depois de alterar o `.env`.
+   que estiverem faltando, ativa RLS, cria as views públicas e instala o trigger de cadastro.
+3. Em **Authentication → URL Configuration**, adicione a URL do site (por exemplo,
+   `http://localhost:5173/**`) às **Redirect URLs**. Isso é necessário para confirmação de e-mail
+   e recuperação de senha.
+4. Em **Authentication → Providers → Email**, escolha se a confirmação de e-mail fica ativa. Se
+   ficar, a conta só poderá entrar depois de clicar no link enviado.
+5. Se você já tinha contas em `auth.users` antes de executar o script, descomente e rode o
+   `UPDATE` do final de [`supabase/setup.sql`](./supabase/setup.sql) para vinculá-las por e-mail.
+6. Reinicie `npm run dev` depois de alterar o `.env`.
 
 O catálogo ficará vazio até haver registros de pets relacionados a usuários, espécies e fotos.
 As políticas de escrita de pets exigem que o usuário esteja autenticado pelo Supabase e vinculado
-à coluna `usuarios.auth_user_id`; o login atual ainda é de demonstração.
+à coluna `usuarios.auth_user_id`.
+
+### Autenticação
+
+- `/cadastro` usa `supabase.auth.signUp` e envia nome, documento, telefone, data de nascimento e
+  gênero nos metadados. O trigger `on_auth_user_created` cria a linha em `usuarios` e o registro
+  em `usuarios_pf`/`usuarios_pj`.
+- `/entrar` usa `supabase.auth.signInWithPassword`; a sessão é restaurada automaticamente ao
+  recarregar a página.
+- `/perfil` lê a linha do usuário logado em `usuarios` (o RLS só permite a própria linha).
+- `/redefinir-senha` recebe o link de recuperação e atualiza a senha com
+  `supabase.auth.updateUser`.
 
 Outros comandos:
 
@@ -78,11 +97,13 @@ As cores e fontes ficam em `src/styles/variables.css`.
 | -------------------- | --------------------------- | ----------- |
 | `/entrar`            | Login                       | não         |
 | `/cadastro`          | Criar conta                 | não         |
+| `/redefinir-senha`   | Criar nova senha            | não         |
 | `/`                  | Home (busca de animais)     | sim         |
 | `/animais/:id`       | Perfil de um animal         | sim         |
+| `/ongs`              | ONGs e instituições         | sim         |
 | `/responsavel/:id`   | Perfil de pessoa ou ONG     | sim         |
 | `/cadastrar-animal`  | Cadastrar animal (em obras) | sim         |
-| `/favoritos`         | Favoritos (em obras)        | sim         |
+| `/favoritos`         | Favoritos                   | sim         |
 | `/perfil`            | Meu perfil                  | sim         |
 | qualquer outro       | Página não encontrada (404) | não         |
 

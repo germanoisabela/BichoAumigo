@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { useFavorites } from '../hooks/useFavorites';
 import { buildWhatsAppUrl } from '../utils/phone';
 import './PetProfile.css';
 
 export function PetProfile({ pet, onBack }) {
   const [activePhoto, setActivePhoto] = useState(0);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const favorite = isFavorite(pet.id);
   const photos = [...new Set([pet.image, ...(pet.gallery ?? [])].filter(Boolean))];
   const currentPhoto = photos[activePhoto] ?? photos[0];
   const contactUrl = buildWhatsAppUrl(
@@ -21,23 +24,45 @@ export function PetProfile({ pet, onBack }) {
       <section className="profile-intro" aria-labelledby="profile-name">
         <div className="profile-cover">
           {currentPhoto ? (
-            <img className="profile-main-photo" src={currentPhoto} alt={`${pet.name}, foto ${activePhoto + 1}`} />
+            <img
+              className="profile-main-photo"
+              src={currentPhoto}
+              alt={`${pet.name}, foto ${activePhoto + 1}`}
+            />
           ) : (
             <div className="profile-main-photo profile-photo-placeholder">Foto não disponível</div>
           )}
-          <button className="profile-heart" type="button" aria-label={`Adicionar ${pet.name} aos favoritos`}>♡</button>
-          {photos.length > 0 && <span className="profile-photo-count">{activePhoto + 1} / {photos.length}</span>}
+          <button
+            className={`profile-heart${favorite ? ' is-favorite' : ''}`}
+            type="button"
+            aria-label={
+              favorite ? `Remover ${pet.name} dos favoritos` : `Adicionar ${pet.name} aos favoritos`
+            }
+            aria-pressed={favorite}
+            onClick={() => toggleFavorite(pet.id)}
+          >
+            <span aria-hidden="true">{favorite ? '♥' : '♡'}</span>
+          </button>
+          {photos.length > 0 && (
+            <span className="profile-photo-count">
+              {activePhoto + 1} / {photos.length}
+            </span>
+          )}
         </div>
 
         <div className="profile-summary">
           <p className="section-eyebrow">Conheça seu novo amigo</p>
           <div className="profile-title-row">
             <h1 id="profile-name">{pet.name}</h1>
-            <span className={`profile-status${pet.status === 'Disponível' ? ' status-available' : ' status-other'}`}>
+            <span
+              className={`profile-status${pet.status === 'Disponível' ? ' status-available' : ' status-other'}`}
+            >
               {pet.status}
             </span>
           </div>
-          <p className="profile-type">{pet.type} <span aria-hidden="true">·</span> {pet.breed}</p>
+          <p className="profile-type">
+            {pet.type} <span aria-hidden="true">·</span> {pet.breed}
+          </p>
 
           <section className="profile-about">
             <h2>Sobre {pet.name}</h2>
@@ -50,10 +75,36 @@ export function PetProfile({ pet, onBack }) {
           <section className="profile-facts">
             <h2>Informações</h2>
             <dl>
-              {pet.age && <div><dt>Idade aproximada</dt><dd>{pet.age}</dd></div>}
-              {pet.sex && <div><dt>Sexo</dt><dd>{pet.sex}</dd></div>}
-              {pet.size && <div><dt>Porte</dt><dd>{pet.size}</dd></div>}
-              {pet.breed && <div><dt>Raça</dt><dd>{pet.breed}</dd></div>}
+              {pet.age && (
+                <div>
+                  <dt>Idade aproximada</dt>
+                  <dd>{pet.age}</dd>
+                </div>
+              )}
+              {pet.sex && (
+                <div>
+                  <dt>Sexo</dt>
+                  <dd>{pet.sex}</dd>
+                </div>
+              )}
+              {pet.size && (
+                <div>
+                  <dt>Porte</dt>
+                  <dd>{pet.size}</dd>
+                </div>
+              )}
+              {pet.breed && (
+                <div>
+                  <dt>Raça</dt>
+                  <dd>{pet.breed}</dd>
+                </div>
+              )}
+              {pet.location && (
+                <div>
+                  <dt>Localização</dt>
+                  <dd>{pet.location}</dd>
+                </div>
+              )}
               <div>
                 <dt>Responsável</dt>
                 <dd>
@@ -64,7 +115,21 @@ export function PetProfile({ pet, onBack }) {
               </div>
             </dl>
           </section>
-          <p className="profile-demo-note">As informações são fornecidas pelo responsável; confirme os detalhes antes da adoção.</p>
+
+          {pet.health?.length > 0 && (
+            <section className="profile-health">
+              <h2>Cuidados</h2>
+              <ul>
+                {pet.health.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <p className="profile-demo-note">
+            As informações são fornecidas pelo responsável; confirme os detalhes antes da adoção.
+          </p>
         </div>
       </section>
 
@@ -74,7 +139,9 @@ export function PetProfile({ pet, onBack }) {
             <p className="section-eyebrow">Um pouco mais de perto</p>
             <h2 id="gallery-title">Fotos de {pet.name}</h2>
           </div>
-          <span>{photos.length} {photos.length === 1 ? 'foto' : 'fotos'}</span>
+          <span>
+            {photos.length} {photos.length === 1 ? 'foto' : 'fotos'}
+          </span>
         </div>
         {photos.length > 0 ? (
           <div className="profile-photo-grid">
@@ -92,7 +159,9 @@ export function PetProfile({ pet, onBack }) {
             ))}
           </div>
         ) : (
-          <p className="gallery-demo-note">O responsável ainda não adicionou fotos para este animal.</p>
+          <p className="gallery-demo-note">
+            O responsável ainda não adicionou fotos para este animal.
+          </p>
         )}
       </section>
 
@@ -100,10 +169,18 @@ export function PetProfile({ pet, onBack }) {
         <div className="contact-copy">
           <p className="section-eyebrow">Deu match?</p>
           <h2 id="contact-title">Quer conhecer {pet.name}?</h2>
-          <p>Converse com a pessoa ou instituição responsável para saber mais, tirar dúvidas e combinar os próximos passos da adoção.</p>
+          <p>
+            Converse com a pessoa ou instituição responsável para saber mais, tirar dúvidas e
+            combinar os próximos passos da adoção.
+          </p>
           <div className="contact-organization">
-            <span className="contact-mark" aria-hidden="true">{pet.owner.type === 'organization' ? '🐾' : '♡'}</span>
-            <span><strong>{pet.owner.name}</strong><small>{pet.owner.location}</small></span>
+            <span className="contact-mark" aria-hidden="true">
+              {pet.owner.type === 'organization' ? '🐾' : '♡'}
+            </span>
+            <span>
+              <strong>{pet.owner.name}</strong>
+              <small>{pet.owner.location}</small>
+            </span>
           </div>
         </div>
         <a className="contact-button" href={contactUrl} target="_blank" rel="noreferrer">

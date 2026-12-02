@@ -92,9 +92,30 @@
 }
 
 .favorite-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	padding: 4px;
 	color: var(--color-ink);
 	font-size: 22px;
+}
+
+.favorite-count {
+	position: absolute;
+	top: -2px;
+	right: -5px;
+	min-width: 17px;
+	height: 17px;
+	display: grid;
+	place-items: center;
+	padding: 0 4px;
+	border-radius: 999px;
+	background: var(--color-orange-dark);
+	color: #fff;
+	font-size: 9px;
+	font-weight: 800;
+	line-height: 1;
 }
 
 .main-nav {

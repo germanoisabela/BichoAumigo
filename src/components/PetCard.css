@@ -99,6 +99,16 @@
 	z-index: 1;
 }
 
+.pet-favorite.is-favorite {
+	background: #fff;
+	color: #c05a42;
+}
+
+.pet-favorite:focus-visible {
+	outline: 2px solid #6b4a18;
+	outline-offset: 2px;
+}
+
 .pet-card-info {
 	min-height: 47px;
 	display: flex;
