@@ -2,7 +2,7 @@ import {
   MAX_DESCRIPTION_LENGTH,
   MIN_DESCRIPTION_LENGTH,
   PET_HEALTH_OPTIONS,
-} from '../constants/petForm';
+} from '../../constants/petForm';
 import { PetFormField } from './PetFormField';
 import { PetFormSection } from './PetFormSection';
 import './PetAdditionalInfoForm.css';

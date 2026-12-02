@@ -1,7 +1,7 @@
 import { PetFormField } from './PetFormField';
 import { PetFormSection } from './PetFormSection';
-import { PET_SEXES, PET_SIZES, PET_SPECIES, PET_STATUS_OPTIONS } from '../constants/petForm';
-import { breedSuggestions } from '../utils/petForm';
+import { PET_SEXES, PET_SIZES, PET_SPECIES, PET_STATUS_OPTIONS } from '../../constants/petForm';
+import { breedSuggestions } from '../../utils/petForm';
 import './PetBasicInfoForm.css';
 
 function slug(value) {

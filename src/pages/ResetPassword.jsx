@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { AuthBrand, AuthTopbar } from '../components/AuthHeader';
-import { Loading } from '../components/Loading';
+import { AuthBrand, AuthTopbar } from '../components/auth/AuthHeader';
+import { Loading } from '../components/common/Loading';
 import { useAuth } from '../hooks/useAuth';
 import { getAuthErrorMessage, updatePassword } from '../services/authService';
 import './Auth.css';

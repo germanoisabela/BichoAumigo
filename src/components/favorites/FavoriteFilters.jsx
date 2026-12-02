@@ -1,6 +1,6 @@
-import { CATEGORIES } from '../constants/categories';
-import { ALL } from '../constants/filters';
-import { STATUS_FILTERS } from '../constants/petStatuses';
+import { CATEGORIES } from '../../constants/categories';
+import { ALL } from '../../constants/filters';
+import { STATUS_FILTERS } from '../../constants/petStatuses';
 
 // Barra de busca e filtros da lista de favoritos. O estado fica na página;
 // este componente apenas exibe e avisa as mudanças.

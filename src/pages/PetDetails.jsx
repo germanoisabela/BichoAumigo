@@ -1,7 +1,7 @@
 import { useParams } from 'react-router';
-import { ErrorMessage } from '../components/ErrorMessage';
-import { Loading } from '../components/Loading';
-import { PetProfile } from '../components/PetProfile';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { Loading } from '../components/common/Loading';
+import { PetProfile } from '../components/pets/PetProfile';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useGoBack } from '../hooks/useGoBack';
 import { getPetDetails } from '../services/petsService';

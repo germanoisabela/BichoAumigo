@@ -1,4 +1,4 @@
-import { PET_STATUS } from '../constants/petStatuses';
+import { PET_STATUS } from '../../constants/petStatuses';
 
 const FILTER_OPTIONS = [
   { value: PET_STATUS.AVAILABLE, label: 'Para adoção' },

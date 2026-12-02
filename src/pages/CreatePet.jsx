@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { AccountSidebar } from '../components/AccountSidebar';
-import { PetAdditionalInfoForm } from '../components/PetAdditionalInfoForm';
-import { PetBasicInfoForm } from '../components/PetBasicInfoForm';
-import { PetPhotoUploader } from '../components/PetPhotoUploader';
+import { AccountSidebar } from '../components/account/AccountSidebar';
+import { PetAdditionalInfoForm } from '../components/pets/PetAdditionalInfoForm';
+import { PetBasicInfoForm } from '../components/pets/PetBasicInfoForm';
+import { PetPhotoUploader } from '../components/pets/PetPhotoUploader';
 import { MAX_PET_PHOTOS, MAX_PET_PHOTO_SIZE } from '../constants/petForm';
 import { useAuth } from '../hooks/useAuth';
 import { createPet } from '../services/petsService';

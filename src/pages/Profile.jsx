@@ -1,6 +1,6 @@
-import { ErrorMessage } from '../components/ErrorMessage';
-import { Loading } from '../components/Loading';
-import { OwnerProfile } from '../components/OwnerProfile';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { Loading } from '../components/common/Loading';
+import { OwnerProfile } from '../components/owners/OwnerProfile';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useAuth } from '../hooks/useAuth';
 import { useGoBack } from '../hooks/useGoBack';

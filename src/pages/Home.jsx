@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
-import { EmptyState } from '../components/EmptyState';
-import { ErrorMessage } from '../components/ErrorMessage';
-import { Loading } from '../components/Loading';
-import { PetGrid } from '../components/PetGrid';
+import { EmptyState } from '../components/common/EmptyState';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { Loading } from '../components/common/Loading';
+import { PetGrid } from '../components/pets/PetGrid';
 import { CATEGORIES } from '../constants/categories';
 import { ALL } from '../constants/filters';
 import { PET_STATUS, STATUS_FILTERS } from '../constants/petStatuses';

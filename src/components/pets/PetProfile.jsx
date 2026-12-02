@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { useFavorites } from '../hooks/useFavorites';
-import { buildWhatsAppUrl } from '../utils/phone';
+import { useFavorites } from '../../hooks/useFavorites';
+import { buildWhatsAppUrl } from '../../utils/phone';
 import './PetProfile.css';
 
 export function PetProfile({ pet, onBack }) {

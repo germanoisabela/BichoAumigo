@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useFavorites } from '../hooks/useFavorites';
+import { useFavorites } from '../../hooks/useFavorites';
 import './PetCard.css';
 
 export function PetCard({ pet }) {

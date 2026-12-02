@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
-import { EmptyState } from '../components/EmptyState';
-import { ErrorMessage } from '../components/ErrorMessage';
-import { Loading } from '../components/Loading';
+import { EmptyState } from '../components/common/EmptyState';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { Loading } from '../components/common/Loading';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { listOrganizations } from '../services/ownersService';
 import './Organizations.css';

@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { useAuth } from '../hooks/useAuth';
-import { Loading } from './Loading';
+import { useAuth } from '../../hooks/useAuth';
+import { Loading } from '../common/Loading';
 
 // Protege um grupo de rotas: quem não está logado é enviado para /entrar.
 // Guardamos a página que a pessoa queria abrir para voltar a ela depois do login.

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MAX_PET_PHOTOS } from '../constants/petForm';
+import { MAX_PET_PHOTOS } from '../../constants/petForm';
 import './PetPhotoUploader.css';
 
 // Upload com drag-and-drop, miniaturas, capa e remoção.

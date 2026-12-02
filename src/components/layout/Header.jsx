@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
-import { useAuth } from '../hooks/useAuth';
-import { useFavorites } from '../hooks/useFavorites';
+import { useAuth } from '../../hooks/useAuth';
+import { useFavorites } from '../../hooks/useFavorites';
 import './Header.css';
 
 const ORGANIZATIONS_PATH = '/ongs';

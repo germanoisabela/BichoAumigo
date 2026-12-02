@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router';
-import { AppLayout } from './components/AppLayout';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { ScrollManager } from './components/ScrollManager';
+import { AppLayout } from './components/layout/AppLayout';
+import { ProtectedRoute } from './components/routing/ProtectedRoute';
+import { ScrollManager } from './components/common/ScrollManager';
 import { CreatePet } from './pages/CreatePet';
 import { Favorites } from './pages/Favorites';
 import { Home } from './pages/Home';

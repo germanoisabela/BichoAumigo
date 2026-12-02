@@ -1,0 +1,62 @@
+.google-auth-button {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 0 16px;
+  border: 1px solid #e5d7c3;
+  border-radius: 24px;
+  background: #fffdf9;
+  color: #2d2a26;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.google-auth-button:hover:not(:disabled) {
+  border-color: #d7cdbb;
+  background: #f7f3eb;
+}
+
+.google-auth-button:focus-visible {
+  outline: 3px solid rgb(229 154 28 / 35%);
+  outline-offset: 2px;
+}
+
+.google-auth-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.google-auth-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.google-auth-spinner {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 2px solid #e0d8c8;
+  border-top-color: #4285f4;
+  border-radius: 50%;
+  animation: google-auth-spin 700ms linear infinite;
+}
+
+@keyframes google-auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .google-auth-spinner {
+    animation-duration: 2s;
+  }
+}

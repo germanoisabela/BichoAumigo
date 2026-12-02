@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
-import { EmptyFavoritesState } from '../components/EmptyFavoritesState';
-import { ErrorMessage } from '../components/ErrorMessage';
-import { FavoriteFilters } from '../components/FavoriteFilters';
-import { FavoriteHeader } from '../components/FavoriteHeader';
-import { FavoritePetCard } from '../components/FavoritePetCard';
-import { Loading } from '../components/Loading';
+import { EmptyFavoritesState } from '../components/favorites/EmptyFavoritesState';
+import { FavoriteFilters } from '../components/favorites/FavoriteFilters';
+import { FavoriteHeader } from '../components/favorites/FavoriteHeader';
+import { FavoritePetCard } from '../components/favorites/FavoritePetCard';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { Loading } from '../components/common/Loading';
 import { CATEGORIES } from '../constants/categories';
 import { ALL } from '../constants/filters';
 import { useAsyncData } from '../hooks/useAsyncData';

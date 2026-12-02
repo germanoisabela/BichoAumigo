@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
-import { AuthBrand, AuthTopbar } from '../components/AuthHeader';
-import { Loading } from '../components/Loading';
+import { AuthBrand, AuthTopbar } from '../components/auth/AuthHeader';
+import { Loading } from '../components/common/Loading';
 import { ACCOUNT_TYPES } from '../constants/accountTypes';
 import { useAuth } from '../hooks/useAuth';
 import { getAuthErrorMessage } from '../services/authService';

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PET_STATUS_OPTIONS } from '../constants/petForm';
+import { PET_STATUS_OPTIONS } from '../../constants/petForm';
 
 export function EditPetModal({ pet, onClose, onSave, saving, error }) {
   const [name, setName] = useState(pet.name);

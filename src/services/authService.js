@@ -7,6 +7,8 @@ const AUTH_ERROR_MESSAGES = {
     'Confirme seu e-mail antes de entrar. Procure a mensagem na sua caixa de entrada.',
   user_already_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
   email_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
+  provider_disabled:
+    'O login com Google ainda não está configurado. Tente entrar com e-mail e senha.',
   weak_password: 'A senha é muito fraca. Use pelo menos 8 caracteres, com letras e números.',
   signup_disabled: 'O cadastro está desativado no momento. Tente novamente mais tarde.',
   over_email_send_rate_limit: 'Muitos e-mails enviados em pouco tempo. Aguarde alguns minutos.',
@@ -46,6 +48,18 @@ export async function signIn({ email, password }) {
 
   if (error) throw error;
   return data.session;
+}
+
+export async function signInWithGoogle() {
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/entrar`,
+    },
+  });
+
+  if (error) throw error;
+  return data;
 }
 
 // Cria a conta no Supabase Auth. O trigger public.handle_new_user() cria a

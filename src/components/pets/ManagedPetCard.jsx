@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import { ALL } from '../constants/filters';
-import { PET_STATUS, STATUS_FILTERS } from '../constants/petStatuses';
+import { ALL } from '../../constants/filters';
+import { PET_STATUS, STATUS_FILTERS } from '../../constants/petStatuses';
 
 const STATUS_LABELS = {
   [PET_STATUS.AVAILABLE]: 'Para adoção',

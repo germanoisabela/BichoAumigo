@@ -9,10 +9,11 @@ pessoas que querem adotar.
 
 ## Situação atual
 
-O catálogo, os perfis de animais/responsáveis e o login/cadastro estão conectados ao Supabase.
-Para exibir conteúdo, ainda é necessário executar o script de configuração e importar os registros
-reais. Os favoritos ficam salvos no navegador (por usuário) e podem ser migrados para a tabela
-`favoritos`. Cadastro de animais e edição de perfil ainda não gravam no banco.
+O login/cadastro, os perfis e o catálogo usam o Supabase. O cadastro de animais envia as fotos para
+o Storage; a área `/meus-animais` permite atualizar anúncios, status e remover pets. Para exibir o
+catálogo, execute o script de configuração e carregue as espécies e os animais reais.
+Favoritos ficam salvos no navegador por usuário; a tabela `favoritos` ainda não é usada pela
+interface. A edição dos dados do perfil continua pendente.
 
 ## Tecnologias
 
@@ -42,9 +43,13 @@ npm run dev        # abre o site em modo de desenvolvimento (endereço mostrado 
    e recuperação de senha.
 4. Em **Authentication → Providers → Email**, escolha se a confirmação de e-mail fica ativa. Se
    ficar, a conta só poderá entrar depois de clicar no link enviado.
-5. Se você já tinha contas em `auth.users` antes de executar o script, descomente e rode o
+5. Para habilitar o login com Google, configure o provedor em **Authentication → Providers →
+   Google** no Supabase. Cadastre o OAuth Client ID e o Client Secret do Google no painel do
+   Supabase e confira se a URL do site está nas **Redirect URLs**. Não exponha o Client Secret no
+   `.env` do frontend.
+6. Se você já tinha contas em `auth.users` antes de executar o script, descomente e rode o
    `UPDATE` do final de [`supabase/setup.sql`](./supabase/setup.sql) para vinculá-las por e-mail.
-6. Reinicie `npm run dev` depois de alterar o `.env`.
+7. Reinicie `npm run dev` depois de alterar o `.env`.
 
 O catálogo ficará vazio até haver registros de pets relacionados a usuários, espécies e fotos.
 As políticas de escrita de pets exigem que o usuário esteja autenticado pelo Supabase e vinculado
@@ -63,49 +68,59 @@ As políticas de escrita de pets exigem que o usuário esteja autenticado pelo S
 
 Outros comandos:
 
-| Comando                | O que faz                                          |
-| ---------------------- | -------------------------------------------------- |
-| `npm run build`        | gera a versão final do site (pasta `dist/`)        |
-| `npm run preview`      | abre a versão final localmente, para testar        |
-| `npm run lint`         | procura erros e más práticas no código             |
-| `npm run format`       | formata todo o código com o Prettier               |
-| `npm run format:check` | só confere se o código está formatado              |
+| Comando                | O que faz                                   |
+| ---------------------- | ------------------------------------------- |
+| `npm run build`        | gera a versão final do site (pasta `dist/`) |
+| `npm run preview`      | abre a versão final localmente, para testar |
+| `npm run lint`         | procura erros e más práticas no código      |
+| `npm run format`       | formata todo o código com o Prettier        |
+| `npm run format:check` | só confere se o código está formatado       |
 
 ## Estrutura de pastas
 
 ```
 src/
-├── main.jsx          Ponto de entrada: liga o roteador, o login e os estilos globais
-├── App.jsx           Mapa de rotas (endereço → página)
-├── pages/            Uma página por rota (Home, Login, Register, PetDetails...)
-├── components/       Peças reutilizáveis (Header, PetCard, PetGrid, Loading...)
-├── services/         Acesso aos dados da aplicação e integração com Supabase
-├── context/          Dados compartilhados por todo o site (quem está logado)
-├── hooks/            Funções reutilizáveis do React (useAuth, useAsyncData, useGoBack)
-├── utils/            Funções simples e sem tela (telefone, regras de senha)
-├── constants/        Listas e valores fixos (categorias, status, tipos de conta)
-├── data/             Dados de exemplo (serão aposentados quando houver banco)
-└── styles/           Estilos globais (variáveis de cor, base, partes compartilhadas)
+├── main.jsx          Inicializa React, roteador, contextos e estilos globais
+├── App.jsx           Mapa de rotas
+├── components/       Componentes agrupados por domínio
+│   ├── account/      Conta e navegação do responsável
+│   ├── auth/         Componentes de autenticação
+│   ├── common/       Estados e componentes compartilhados
+│   ├── favorites/    Componentes de favoritos
+│   ├── layout/       Cabeçalho e estrutura geral
+│   ├── owners/       Perfis de responsáveis e ONGs
+│   ├── pets/         Cards, formulários e perfis de animais
+│   └── routing/      Proteção e controle de rotas
+├── pages/            Uma página por rota
+├── services/         Acesso aos dados e integração com Supabase
+├── context/          Estado compartilhado da aplicação
+├── hooks/            Hooks reutilizáveis
+├── utils/            Funções independentes da interface
+├── constants/        Categorias, status e opções fixas
+├── data/             Conteúdo estático usado pela interface
+├── styles/           Variáveis e estilos globais
+└── supabase.js       Cliente central do Supabase
 ```
 
-Cada componente ou página tem seu CSS ao lado (ex.: `components/Header.jsx` + `Header.css`).
+Cada componente com estilos próprios mantém o CSS junto ao JSX, dentro do grupo correspondente.
 As cores e fontes ficam em `src/styles/variables.css`.
 
 ### Rotas
 
-| Endereço             | Página                      | Exige login |
-| -------------------- | --------------------------- | ----------- |
-| `/entrar`            | Login                       | não         |
-| `/cadastro`          | Criar conta                 | não         |
-| `/redefinir-senha`   | Criar nova senha            | não         |
-| `/`                  | Home (busca de animais)     | sim         |
-| `/animais/:id`       | Perfil de um animal         | sim         |
-| `/ongs`              | ONGs e instituições         | sim         |
-| `/responsavel/:id`   | Perfil de pessoa ou ONG     | sim         |
-| `/cadastrar-animal`  | Cadastrar animal (em obras) | sim         |
-| `/favoritos`         | Favoritos                   | sim         |
-| `/perfil`            | Meu perfil                  | sim         |
-| qualquer outro       | Página não encontrada (404) | não         |
+| Endereço            | Página                      | Exige login |
+| ------------------- | --------------------------- | ----------- |
+| `/entrar`           | Login                       | não         |
+| `/cadastro`         | Criar conta                 | não         |
+| `/redefinir-senha`  | Criar nova senha            | não         |
+| `/`                 | Home (busca de animais)     | sim         |
+| `/animais/:id`      | Perfil de um animal         | sim         |
+| `/ongs`             | ONGs e instituições         | sim         |
+| `/responsavel/:id`  | Perfil de pessoa ou ONG     | sim         |
+| `/cadastrar-animal` | Cadastrar animal            | sim         |
+| `/meus-animais`     | Gerenciar animais           | sim         |
+| `/favoritos`        | Favoritos                   | sim         |
+| `/perfil`           | Meu perfil                  | sim         |
+| qualquer outro      | Página não encontrada (404) | não         |
 
 ## Como trabalhamos em grupo (Git)
 

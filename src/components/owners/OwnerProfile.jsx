@@ -1,6 +1,6 @@
-import { buildWhatsAppUrl } from '../utils/phone';
-import { EmptyState } from './EmptyState';
-import { PetGrid } from './PetGrid';
+import { buildWhatsAppUrl } from '../../utils/phone';
+import { EmptyState } from '../common/EmptyState';
+import { PetGrid } from '../pets/PetGrid';
 import './OwnerProfile.css';
 
 export function OwnerProfile({ owner, pets, onBack }) {
