@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowLeft } from 'lucide-react';
 import './LegalDocumentLayout.css';
 
 const LAST_UPDATED = '5 de dezembro de 2026';
@@ -7,7 +8,10 @@ export function LegalDocumentLayout({ title, intro, children }) {
   return (
     <main className="legal-page">
       <Link className="profile-back legal-back" to="/">
-        <span aria-hidden="true">←</span> Voltar ao início
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar ao início
       </Link>
 
       <header className="legal-heading">

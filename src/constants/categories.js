@@ -1,3 +1,4 @@
+import { Bird, Cat, Dog, Fish, PawPrint, Shapes } from 'lucide-react';
 import { ALL } from './filters';
 
 // Categorias mostradas na home.
@@ -6,7 +7,7 @@ export const CATEGORIES = [
   {
     name: ALL,
     label: 'Todos',
-    icon: '🐾',
+    icon: PawPrint,
     slug: 'todos',
     title: 'Todos os animais',
     description: 'Explore os animais cadastrados por abrigos e protetores da comunidade.',
@@ -14,7 +15,7 @@ export const CATEGORIES = [
   {
     name: 'Cachorro',
     label: 'Cães',
-    icon: '🐶',
+    icon: Dog,
     slug: 'caes',
     title: 'Cães',
     description: 'Conheça cães que estão esperando por uma família responsável.',
@@ -22,7 +23,7 @@ export const CATEGORIES = [
   {
     name: 'Gato',
     label: 'Gatos',
-    icon: '🐱',
+    icon: Cat,
     slug: 'gatos',
     title: 'Gatos',
     description: 'Encontre um companheiro felino para receber carinho e cuidado.',
@@ -30,7 +31,7 @@ export const CATEGORIES = [
   {
     name: 'Ave',
     label: 'Aves',
-    icon: '🦜',
+    icon: Bird,
     slug: 'aves',
     title: 'Aves',
     description: 'Veja as aves cadastradas por seus responsáveis na plataforma.',
@@ -38,7 +39,7 @@ export const CATEGORIES = [
   {
     name: 'Peixe',
     label: 'Peixe',
-    icon: '🐠',
+    icon: Fish,
     slug: 'peixes',
     title: 'Peixes',
     description: 'Conheça os peixes que procuram um novo lar bem preparado.',
@@ -46,7 +47,7 @@ export const CATEGORIES = [
   {
     name: 'Outros',
     label: 'Outros',
-    icon: '＋',
+    icon: Shapes,
     slug: 'outros',
     title: 'Outros pets',
     description: 'Explore animais de outras espécies cadastrados na plataforma.',

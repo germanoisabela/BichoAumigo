@@ -152,9 +152,13 @@
 	right: 30px;
 	top: 24px;
 	color: var(--color-orange-dark);
-	font-size: 25px;
 	opacity: 0.72;
 	pointer-events: none;
+}
+
+.banner-paw svg {
+	width: 25px;
+	height: 25px;
 }
 
 .banner-arrow {
@@ -239,9 +243,8 @@
 	border-radius: 22px;
 }
 
-.search-field > span:not(.visually-hidden) {
-	font-size: 22px;
-	line-height: 1;
+.search-field > svg {
+	flex: 0 0 auto;
 }
 
 .status-filters {
@@ -321,7 +324,9 @@
 	object-fit: cover;
 }
 
-.category-icon > span {
+.category-icon > svg {
+	width: 20px;
+	height: 20px;
 	line-height: 1;
 }
 
@@ -863,8 +868,12 @@
 	.banner-paw {
 			top: 11px;
 			right: 11px;
-			font-size: 17px;
 		
+	}
+
+	.banner-paw svg {
+		width: 17px;
+		height: 17px;
 	}
 
 	.banner-arrow {

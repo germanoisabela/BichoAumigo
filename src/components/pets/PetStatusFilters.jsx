@@ -1,3 +1,4 @@
+import { Check, Search } from 'lucide-react';
 import { PET_STATUS } from '../../constants/petStatuses';
 
 const FILTER_OPTIONS = [
@@ -10,7 +11,7 @@ export function PetStatusFilters({ selectedStatuses, onToggleStatus, search, onS
   return (
     <section className="managed-filters" aria-label="Buscar e filtrar animais">
       <label className="managed-search">
-        <span aria-hidden="true">⌕</span>
+        <Search size={18} strokeWidth={1.75} aria-hidden="true" />
         <span className="visually-hidden">Buscar animal pelo nome ou espécie</span>
         <input
           type="search"
@@ -30,7 +31,9 @@ export function PetStatusFilters({ selectedStatuses, onToggleStatus, search, onS
               onChange={() => onToggleStatus(option.value)}
             />
             <span className="managed-filter-check" aria-hidden="true">
-              {selectedStatuses.includes(option.value) ? '✓' : ''}
+              {selectedStatuses.includes(option.value) && (
+                <Check size={14} strokeWidth={2} aria-hidden="true" />
+              )}
             </span>
             {option.label}
           </label>

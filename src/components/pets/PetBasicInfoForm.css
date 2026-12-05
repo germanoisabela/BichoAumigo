@@ -30,8 +30,9 @@
   object-fit: cover;
 }
 
-.pet-cover-preview > span {
-  font-size: 30px;
+.pet-cover-preview > svg {
+  width: 24px;
+  height: 24px;
 }
 
 .pet-cover-preview figcaption {
@@ -121,10 +122,9 @@
     box-shadow 160ms ease;
 }
 
-.pet-segmented label > span {
+.pet-segmented label > svg {
   color: var(--color-orange-dark);
-  font-size: 15px;
-  line-height: 1;
+  flex: 0 0 auto;
 }
 
 .pet-segmented label:hover {

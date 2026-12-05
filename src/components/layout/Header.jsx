@@ -1,4 +1,12 @@
 import { Link, useLocation, useNavigate } from 'react-router';
+import {
+  Heart,
+  LogIn,
+  LogOut,
+  Search,
+  Settings,
+  UserRound,
+} from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useFavorites } from '../../hooks/useFavorites';
 import './Header.css';
@@ -41,7 +49,7 @@ export function Header({ search, onSearchChange }) {
                 : 'Favoritos'
             }
           >
-            <span aria-hidden="true">♥</span>
+            <Heart size={20} strokeWidth={1.75} aria-hidden="true" />
             {favoritesCount > 0 && <small aria-hidden="true">{favoritesCount}</small>}
           </Link>
         </div>
@@ -69,7 +77,7 @@ export function Header({ search, onSearchChange }) {
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
           />
-          <span aria-hidden="true">⌕</span>
+          <Search size={18} strokeWidth={1.75} aria-hidden="true" />
         </label>
 
         <div className="header-actions">
@@ -81,7 +89,7 @@ export function Header({ search, onSearchChange }) {
                 aria-label="Meu perfil"
                 title="Meu perfil"
               >
-                <span aria-hidden="true">☺</span> Meu perfil
+                <UserRound size={16} strokeWidth={1.75} aria-hidden="true" /> Meu perfil
               </Link>
               <button
                 type="button"
@@ -90,7 +98,7 @@ export function Header({ search, onSearchChange }) {
                 aria-label="Sair da conta"
                 title="Sair da conta"
               >
-                <span aria-hidden="true">↪</span> Sair
+                <LogOut size={16} strokeWidth={1.75} aria-hidden="true" /> Sair
               </button>
               <Link
                 className="favorite-button"
@@ -103,7 +111,7 @@ export function Header({ search, onSearchChange }) {
                     : 'Favoritos'
                 }
               >
-                <span aria-hidden="true">♥</span>
+                <Heart size={20} strokeWidth={1.75} aria-hidden="true" />
                 {favoritesCount > 0 && (
                   <span className="favorite-count" aria-hidden="true">
                     {favoritesCount > 99 ? '99+' : favoritesCount}
@@ -113,7 +121,7 @@ export function Header({ search, onSearchChange }) {
             </>
           ) : (
             <Link className="login-button" to="/entrar" aria-label="Entrar" title="Entrar">
-              <span aria-hidden="true">↪</span> Entrar
+              <LogIn size={16} strokeWidth={1.75} aria-hidden="true" /> Entrar
             </Link>
           )}
           {isAuthenticated && location.pathname === '/' && (
@@ -124,18 +132,7 @@ export function Header({ search, onSearchChange }) {
               aria-label="Configurações"
               title="Configurações"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="3.2" />
-                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 0 0-1.8.48l-.06.06h-3.2l-.04-.08a1.7 1.7 0 0 0-1.53-1.02h-.1l-2.77-1.6.02-.08a1.7 1.7 0 0 0-.48-1.8l-.06-.06v-3.2l.08-.04a1.7 1.7 0 0 0 1.02-1.53v-.1l1.6-2.77.08.02a1.7 1.7 0 0 0 1.8-.48l.06-.06h3.2l.04.08a1.7 1.7 0 0 0 1.53 1.02h.1l2.77 1.6-.02.08a1.7 1.7 0 0 0 .48 1.8l.06.06v3.2l-.08.04a1.7 1.7 0 0 0-1.02 1.53" />
-              </svg>
+              <Settings size={18} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           )}
         </div>

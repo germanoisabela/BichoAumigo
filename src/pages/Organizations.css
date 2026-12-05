@@ -50,7 +50,11 @@
   place-items: center;
   background: var(--color-cream);
   color: var(--color-muted);
-  font-size: 42px;
+}
+
+.organization-photo-placeholder svg {
+  width: 32px;
+  height: 32px;
 }
 
 .organization-body {

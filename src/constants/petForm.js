@@ -1,3 +1,4 @@
+import { Heart, House, Stethoscope } from 'lucide-react';
 import { CATEGORIES } from './categories';
 import { ALL } from './filters';
 import { PET_STATUS } from './petStatuses';
@@ -6,7 +7,6 @@ import { PET_STATUS } from './petStatuses';
 export const PET_SPECIES = CATEGORIES.filter((item) => item.name !== ALL).map((item) => ({
   value: item.name,
   label: item.label,
-  icon: item.icon,
 }));
 
 export const PET_SEXES = [
@@ -26,19 +26,19 @@ export const PET_STATUS_OPTIONS = [
     value: PET_STATUS.AVAILABLE,
     label: 'Disponível para adoção',
     description: 'Está pronto para conhecer uma nova família.',
-    icon: '♡',
+    icon: Heart,
   },
   {
     value: PET_STATUS.RECOVERING,
     label: 'Em recuperação',
     description: 'Precisa de cuidados antes de ser adotado.',
-    icon: '✚',
+    icon: Stethoscope,
   },
   {
     value: PET_STATUS.UNAVAILABLE,
     label: 'Indisponível',
     description: 'Já foi adotado ou não está disponível agora.',
-    icon: '⌂',
+    icon: House,
   },
 ];
 

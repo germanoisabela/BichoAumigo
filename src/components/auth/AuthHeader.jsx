@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ShieldCheck } from 'lucide-react';
 
 export function AuthBrand() {
   return (
@@ -13,7 +14,7 @@ export function AuthTopbar() {
     <header className="auth-topbar">
       <AuthBrand />
       <span className="secure-label">
-        <span aria-hidden="true">♙</span> Ambiente
+        <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" /> Ambiente
         <br />
         seguro
       </span>

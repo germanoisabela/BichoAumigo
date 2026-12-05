@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { PawPrint } from 'lucide-react';
 import { ALL } from '../../constants/filters';
 import { PET_STATUS, STATUS_FILTERS } from '../../constants/petStatuses';
 
@@ -24,7 +25,7 @@ export function ManagedPetCard({ pet, onEdit, onDelete, onStatusChange, isUpdati
             role="img"
             aria-label="Foto não disponível"
           >
-            🐾
+            <PawPrint size={24} strokeWidth={1.75} aria-hidden="true" />
           </span>
         )}
       </Link>

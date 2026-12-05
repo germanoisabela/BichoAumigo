@@ -133,6 +133,11 @@
 	transform: rotate(-15deg);
 }
 
+.faq-hero-paw svg {
+	width: clamp(54px, 8vw, 90px);
+	height: clamp(54px, 8vw, 90px);
+}
+
 .faq-content {
 	padding: 37px 0 0;
 }
@@ -297,8 +302,9 @@
 	text-align: center;
 }
 
-.faq-empty-state > span {
-	font-size: 28px;
+.faq-empty-state > svg {
+	width: 20px;
+	height: 20px;
 }
 
 .faq-empty-state h3 {
@@ -414,6 +420,11 @@
 	font-size: 68px;
 	opacity: 0.08;
 	transform: rotate(-20deg);
+}
+
+.faq-contact-paw svg {
+	width: 68px;
+	height: 68px;
 }
 
 @media (max-width: 760px) {
@@ -545,7 +556,11 @@
 	.faq-contact-paw {
 		right: 8%;
 		bottom: -16px;
-		font-size: 51px;
+	}
+
+	.faq-contact-paw svg {
+		width: 51px;
+		height: 51px;
 	}
 }
 

@@ -1,3 +1,5 @@
+import { PawPrint } from 'lucide-react';
+
 function initialsFromName(name) {
   return name
     .split(/\s+/)
@@ -18,7 +20,7 @@ export function ShelterHeaderCard({ owner, petCount }) {
         {owner.image ? (
           <img src={owner.image} alt="" />
         ) : (
-          <span aria-hidden="true">{initialsFromName(name) || '🐾'}</span>
+          <span aria-hidden="true">{initialsFromName(name) || <PawPrint size={20} strokeWidth={1.75} />}</span>
         )}
       </div>
       <div className="managed-owner-copy">
@@ -26,7 +28,7 @@ export function ShelterHeaderCard({ owner, petCount }) {
         <h2>{name}</h2>
         <p>{isOrganization ? 'Organização de proteção animal' : 'Protetor independente'}</p>
         <span className="managed-owner-count">
-          <span aria-hidden="true">🐾</span> {petCount}{' '}
+          <PawPrint size={16} strokeWidth={1.75} aria-hidden="true" /> {petCount}{' '}
           {petCount === 1 ? 'animal cadastrado' : 'animais cadastrados'}
         </span>
       </div>

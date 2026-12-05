@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowRight, ArrowUpRight, PawPrint } from 'lucide-react';
 
 export function FaqContactBanner() {
   return (
@@ -13,14 +14,14 @@ export function FaqContactBanner() {
       </div>
       <div className="faq-contact-actions">
         <Link className="faq-action-primary" to="/#pets">
-          Explorar animais disponíveis <span aria-hidden="true">→</span>
+          Explorar animais disponíveis <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </Link>
         <Link className="faq-action-secondary" to="/ongs">
-          Falar com uma ONG parceira <span aria-hidden="true">↗</span>
+          Falar com uma ONG parceira <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
       <span className="faq-contact-paw" aria-hidden="true">
-        🐾
+        <PawPrint size={20} strokeWidth={1.75} aria-hidden="true" />
       </span>
     </section>
   );

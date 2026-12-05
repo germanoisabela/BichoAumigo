@@ -1,10 +1,13 @@
 import { Link } from 'react-router';
+import { ArrowLeft, PawPrint, Search } from 'lucide-react';
 
 export function FaqHeader({ search, onSearchChange }) {
   return (
     <>
       <Link className="faq-back" to="/" aria-label="Voltar para o início">
-        <span aria-hidden="true">←</span>
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>
         <span>Voltar</span>
       </Link>
 
@@ -20,10 +23,7 @@ export function FaqHeader({ search, onSearchChange }) {
 
         <label className="faq-search">
           <span className="visually-hidden">Buscar nas perguntas frequentes</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.8" cy="10.8" r="6.6" />
-            <path d="m16 16 4.2 4.2" />
-          </svg>
+          <Search size={18} strokeWidth={1.75} aria-hidden="true" />
           <input
             type="search"
             value={search}
@@ -33,7 +33,7 @@ export function FaqHeader({ search, onSearchChange }) {
         </label>
 
         <span className="faq-hero-paw" aria-hidden="true">
-          🐾
+          <PawPrint size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
       </section>
     </>

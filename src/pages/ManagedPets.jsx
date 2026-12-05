@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Loading } from '../components/common/Loading';
 import { ShelterHeaderCard } from '../components/owners/ShelterHeaderCard';
@@ -174,7 +175,10 @@ export function ManagedPets() {
   return (
     <main className="managed-pets-page">
       <Link className="profile-back managed-pets-back" to="/perfil">
-        <span aria-hidden="true">←</span> Voltar ao perfil
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar ao perfil
       </Link>
 
       <header className="managed-pets-heading">
@@ -184,7 +188,7 @@ export function ManagedPets() {
           <p>Gerencie seus anúncios e acompanhe os bichinhos sob seus cuidados.</p>
         </div>
         <Link className="managed-button-primary managed-heading-cta" to="/cadastrar-animal">
-          + Cadastrar novo animal
+          <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Cadastrar novo animal
         </Link>
       </header>
 
@@ -244,7 +248,7 @@ export function ManagedPets() {
       {visiblePets.length > 0 && (
         <div className="managed-pets-footer">
           <Link className="managed-button-primary" to="/cadastrar-animal">
-            + Cadastrar novo animal
+            <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Cadastrar novo animal
           </Link>
         </div>
       )}

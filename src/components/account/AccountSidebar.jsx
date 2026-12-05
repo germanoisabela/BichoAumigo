@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router';
+import { ArrowUpRight, Heart, LogOut, PawPrint, Settings, UserRound } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import './AccountSidebar.css';
 
@@ -7,12 +8,12 @@ const NAV_ITEMS = [
     key: 'profile',
     label: 'Dados pessoais',
     organizationLabel: 'Dados da ONG',
-    icon: '☺',
+    icon: UserRound,
     to: '/perfil',
   },
-  { key: 'pets', label: 'Meus animais', icon: '🐾', to: '/meus-animais' },
-  { key: 'favorites', label: 'Favoritos', icon: '♥', to: '/favoritos' },
-  { key: 'settings', label: 'Configurações', icon: '⚙', to: '/configuracoes' },
+  { key: 'pets', label: 'Meus animais', icon: PawPrint, to: '/meus-animais' },
+  { key: 'favorites', label: 'Favoritos', icon: Heart, to: '/favoritos' },
+  { key: 'settings', label: 'Configurações', icon: Settings, to: '/configuracoes' },
 ];
 
 function initialsFromName(name) {
@@ -51,7 +52,7 @@ export function AccountSidebar({ active = 'pets' }) {
           {currentUser?.image ? (
             <img src={currentUser.image} alt="" />
           ) : (
-            <span aria-hidden="true">{initials || '🐾'}</span>
+            <span aria-hidden="true">{initials || <PawPrint size={20} strokeWidth={1.75} />}</span>
           )}
         </div>
 
@@ -60,7 +61,7 @@ export function AccountSidebar({ active = 'pets' }) {
         <p>{isOrganization ? 'Organização de proteção animal' : 'Adotante / protetor'}</p>
 
         <Link className="account-profile-link" to={publicProfilePath}>
-          Ver perfil público <span aria-hidden="true">↗</span>
+          Ver perfil público <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
 
@@ -71,7 +72,9 @@ export function AccountSidebar({ active = 'pets' }) {
           if (item.key === active) {
             return (
               <span className="account-nav-item is-active" key={item.key} aria-current="page">
-                <span aria-hidden="true">{item.icon}</span>
+                <span aria-hidden="true">
+                  <item.icon size={16} strokeWidth={1.75} />
+                </span>
                 {label}
               </span>
             );
@@ -84,7 +87,9 @@ export function AccountSidebar({ active = 'pets' }) {
               to={item.to}
               state={item.key === 'settings' ? { from: location.pathname } : undefined}
             >
-              <span aria-hidden="true">{item.icon}</span>
+              <span aria-hidden="true">
+                <item.icon size={16} strokeWidth={1.75} />
+              </span>
               {label}
             </Link>
           );
@@ -92,7 +97,10 @@ export function AccountSidebar({ active = 'pets' }) {
       </nav>
 
       <button className="account-signout" type="button" onClick={handleSignOut}>
-        <span aria-hidden="true">↪</span> Sair da conta
+        <span aria-hidden="true">
+          <LogOut size={16} strokeWidth={1.75} />
+        </span>
+        Sair da conta
       </button>
     </aside>
   );

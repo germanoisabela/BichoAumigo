@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Heart } from 'lucide-react';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { listSponsorshipsByOwner, listSponsorshipsByUser } from '../../services/petsService';
 import './SponsorshipActivityPanel.css';
@@ -34,7 +35,7 @@ export function SponsorshipActivityPanel({ mode, userId, ownerId }) {
           </h2>
         </div>
         <span className="sponsorship-activity-icon" aria-hidden="true">
-          ♥
+          <Heart size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
       </header>
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { ArrowLeft, ArrowRight, CircleCheck, Lightbulb } from 'lucide-react';
 import { AccountSidebar } from '../components/account/AccountSidebar';
 import { PetAdditionalInfoForm } from '../components/pets/PetAdditionalInfoForm';
 import { PetBasicInfoForm } from '../components/pets/PetBasicInfoForm';
@@ -264,12 +265,15 @@ export function CreatePet() {
     return (
       <main className="create-pet-page">
         <Link className="profile-back create-pet-back" to="/meus-animais">
-          <span aria-hidden="true">←</span> Meus animais
+          <span aria-hidden="true">
+            <ArrowLeft size={16} strokeWidth={1.75} />
+          </span>{' '}
+          Meus animais
         </Link>
 
         <section className="create-pet-success" aria-labelledby="create-pet-success-title">
           <span className="create-pet-success-icon" aria-hidden="true">
-            ✓
+            <CircleCheck size={24} strokeWidth={1.75} aria-hidden="true" />
           </span>
           <p className="section-eyebrow">Cadastro concluído</p>
           <h1 id="create-pet-success-title">{createdPet.nome} já está no catálogo!</h1>
@@ -280,7 +284,7 @@ export function CreatePet() {
 
           <div className="create-pet-success-actions">
             <Link className="create-pet-primary" to={`/animais/${createdPet.id_pet}`}>
-              Ver anúncio <span aria-hidden="true">→</span>
+              Ver anúncio <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <button className="create-pet-secondary" type="button" onClick={handleReset}>
               Cadastrar outro animal
@@ -297,7 +301,10 @@ export function CreatePet() {
   return (
     <main className="create-pet-page">
       <Link className="profile-back create-pet-back" to="/meus-animais">
-        <span aria-hidden="true">←</span> Meus animais
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Meus animais
       </Link>
 
       <header className="create-pet-heading">
@@ -343,7 +350,9 @@ export function CreatePet() {
           />
 
           <div className="create-pet-tip">
-            <span aria-hidden="true">☺</span>
+            <span aria-hidden="true">
+              <Lightbulb size={16} strokeWidth={1.75} />
+            </span>
             <p>
               <strong>Dica:</strong> fotos com boa luz e o animal de frente chamam mais atenção. A
               primeira foto vira a capa do card.

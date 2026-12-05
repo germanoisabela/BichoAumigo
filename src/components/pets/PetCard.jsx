@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowRight, Heart } from 'lucide-react';
 import { useFavorites } from '../../hooks/useFavorites';
 import './PetCard.css';
 
@@ -51,7 +52,7 @@ export function PetCard({ pet }) {
             )}
           </div>
           <span className="pet-card-arrow" aria-hidden="true">
-            →
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </span>
         </div>
       </Link>
@@ -64,7 +65,12 @@ export function PetCard({ pet }) {
         aria-pressed={favorite}
         onClick={() => toggleFavorite(pet.id)}
       >
-        <span aria-hidden="true">{favorite ? '♥' : '♡'}</span>
+        <Heart
+          size={18}
+          strokeWidth={1.75}
+          fill={favorite ? 'currentColor' : 'none'}
+          aria-hidden="true"
+        />
       </button>
     </article>
   );

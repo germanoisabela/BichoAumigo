@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowLeft } from 'lucide-react';
 import { AccountSidebar } from '../components/account/AccountSidebar';
 import { ProfilePersonalForm } from '../components/account/ProfilePersonalForm';
 import { ProfileQuickStats } from '../components/account/ProfileQuickStats';
@@ -31,7 +32,10 @@ export function Profile() {
   return (
     <main className="profile-edit-page">
       <Link className="profile-edit-back" to="/">
-        <span aria-hidden="true">←</span> Voltar ao início
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar ao início
       </Link>
 
       <header className="profile-edit-heading">

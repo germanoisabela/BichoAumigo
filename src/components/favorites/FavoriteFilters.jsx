@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import { CATEGORIES } from '../../constants/categories';
 import { ALL } from '../../constants/filters';
 import { STATUS_FILTERS } from '../../constants/petStatuses';
@@ -21,7 +22,7 @@ export function FavoriteFilters({
       <div className="favorites-filters-top">
         <label className="favorites-search">
           <span className="visually-hidden">Buscar favorito por nome, raça ou responsável</span>
-          <span aria-hidden="true">⌕</span>
+          <Search size={18} strokeWidth={1.75} aria-hidden="true" />
           <input
             type="search"
             placeholder="Buscar por nome, raça ou responsável"
@@ -63,7 +64,9 @@ export function FavoriteFilters({
             aria-pressed={category === item.name}
             onClick={() => onCategoryChange(item.name)}
           >
-            <span aria-hidden="true">{item.icon}</span>
+            <span aria-hidden="true">
+              <item.icon size={16} strokeWidth={1.75} />
+            </span>
             {item.label}
           </button>
         ))}

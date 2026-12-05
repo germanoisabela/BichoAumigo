@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, CircleCheck, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { createSponsorship } from '../../services/petsService';
 import { buildWhatsAppUrl } from '../../utils/phone';
@@ -125,7 +126,7 @@ export function SponsorshipModal({ pet, onClose, onSponsorshipCreated }) {
           disabled={saving}
           aria-label="Fechar apadrinhamento"
         >
-          ×
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         {!saved ? (
@@ -281,13 +282,13 @@ export function SponsorshipModal({ pet, onClose, onSponsorshipCreated }) {
         ) : (
           <div className="sponsorship-success">
             <span className="sponsorship-success-icon" aria-hidden="true">
-              ♥
+              <CircleCheck size={24} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <p className="section-eyebrow">Apoio registrado</p>
             <h2 id="sponsorship-modal-title">Obrigado por apoiar {pet.name}!</h2>
             <p>Seu interesse foi registrado. Combine o pagamento ou a entrega com o responsável.</p>
             <a href={whatsappUrl} target="_blank" rel="noreferrer">
-              Combinar pelo WhatsApp <span aria-hidden="true">↗</span>
+              Combinar pelo WhatsApp <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </a>
             <button type="button" className="sponsorship-success-close" onClick={onClose}>
               Concluir

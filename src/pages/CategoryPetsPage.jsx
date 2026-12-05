@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router';
+import { ArrowLeft, PawPrint, Search } from 'lucide-react';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Loading } from '../components/common/Loading';
 import { PetGrid } from '../components/pets/PetGrid';
@@ -70,7 +71,10 @@ export function CategoryPetsPage() {
     return (
       <main className="category-pets-page">
         <Link className="category-pets-back" to="/">
-          <span aria-hidden="true">←</span> Voltar à Home
+          <span aria-hidden="true">
+            <ArrowLeft size={16} strokeWidth={1.75} />
+          </span>{' '}
+          Voltar à Home
         </Link>
         <section className="category-not-found" role="status">
           <h1>Categoria não encontrada</h1>
@@ -93,7 +97,10 @@ export function CategoryPetsPage() {
   return (
     <main className="category-pets-page">
       <Link className="category-pets-back" to="/">
-        <span aria-hidden="true">←</span> Voltar à Home
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar à Home
       </Link>
 
       <header className="category-pets-heading">
@@ -123,7 +130,7 @@ export function CategoryPetsPage() {
       <section className="category-pets-results" aria-label={`Animais: ${category.title}`}>
         <div className="category-refinements">
           <label className="category-search-field">
-            <span aria-hidden="true">⌕</span>
+            <Search size={18} strokeWidth={1.75} aria-hidden="true" />
             <span className="visually-hidden">Buscar por nome, espécie, raça ou localidade</span>
             <input
               type="search"
@@ -180,7 +187,7 @@ export function CategoryPetsPage() {
         {!loading && !error && filteredPets.length > 0 && <PetGrid pets={filteredPets} />}
         {!loading && !error && filteredPets.length === 0 && (
           <div className="category-empty-state">
-            <span aria-hidden="true">🐾</span>
+            <PawPrint size={20} strokeWidth={1.75} aria-hidden="true" />
             <h2>
               {categoryPets.length === 0
                 ? `Ainda não há animais cadastrados em ${category.title.toLowerCase()}.`

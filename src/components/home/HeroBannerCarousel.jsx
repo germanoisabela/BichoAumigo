@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, PawPrint } from 'lucide-react';
 
 const SLIDES = [
   {
@@ -92,12 +93,12 @@ export function HeroBannerCarousel({ onFindPet }) {
                 <h1>{slide.headline}</h1>
                 <p>{slide.description}</p>
                 <button className="banner-link" type="button" onClick={onFindPet}>
-                  Encontrar meu pet <span aria-hidden="true">→</span>
+                  Encontrar meu pet <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
               <img className="banner-image" src={slide.image} alt={slide.imageAlt} />
               <span className="banner-paw" aria-hidden="true">
-                🐾
+                <PawPrint size={20} strokeWidth={1.75} aria-hidden="true" />
               </span>
             </article>
           );
@@ -110,7 +111,7 @@ export function HeroBannerCarousel({ onFindPet }) {
         aria-label="Banner anterior"
         onClick={() => showSlide(activeIndex - 1)}
       >
-        <span aria-hidden="true">‹</span>
+        <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
       </button>
       <button
         className="banner-arrow banner-arrow-next"
@@ -118,7 +119,7 @@ export function HeroBannerCarousel({ onFindPet }) {
         aria-label="Próximo banner"
         onClick={() => showSlide(activeIndex + 1)}
       >
-        <span aria-hidden="true">›</span>
+        <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
       </button>
       <div className="banner-dots" role="group" aria-label="Escolher banner">
         {SLIDES.map((slide, index) => (

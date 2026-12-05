@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
+import { ArrowLeft, X } from 'lucide-react';
 import { EmptyFavoritesState } from '../components/favorites/EmptyFavoritesState';
 import { FavoriteFilters } from '../components/favorites/FavoriteFilters';
 import { FavoriteHeader } from '../components/favorites/FavoriteHeader';
@@ -95,7 +96,10 @@ export function Favorites() {
   return (
     <main className="favorites-page">
       <Link className="profile-back favorites-back" to="/">
-        <span aria-hidden="true">←</span> Voltar para o início
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar para o início
       </Link>
 
       <FavoriteHeader count={favorites.length} />
@@ -129,7 +133,7 @@ export function Favorites() {
             onClick={() => setLastRemoved(null)}
             aria-label="Fechar aviso"
           >
-            ×
+            <X size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       )}

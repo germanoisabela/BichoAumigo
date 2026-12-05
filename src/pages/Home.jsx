@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router';
+import { ArrowRight, Heart, PawPrint, Search, X } from 'lucide-react';
 import { CategorySelector } from '../components/home/CategorySelector';
 import { HeroBannerCarousel } from '../components/home/HeroBannerCarousel';
 import { PetFinderFilterModal } from '../components/home/PetFinderFilterModal';
@@ -202,7 +203,7 @@ export function Home() {
         <div className="filter-row">
           <label className="search-field">
             <span className="visually-hidden">Buscar animal pelo nome, espécie ou localidade</span>
-            <span aria-hidden="true">⌕</span>
+            <Search size={18} strokeWidth={1.75} aria-hidden="true" />
             <input
               type="search"
               placeholder="Nome, espécie ou cidade..."
@@ -246,7 +247,7 @@ export function Home() {
                 onClick={() => removeFilter(filter.key, filter.value)}
                 aria-label={`Remover filtro ${filter.label}`}
               >
-                {filter.label} <span aria-hidden="true">×</span>
+                {filter.label} <X size={14} strokeWidth={1.75} aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -309,7 +310,7 @@ export function Home() {
             para oferecer segurança, atenção e acompanhamento veterinário.
           </p>
           <a className="institution-link" href="#instituicoes">
-            Conheça as instituições <span aria-hidden="true">→</span>
+            Conheça as instituições <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </a>
         </article>
 
@@ -319,16 +320,16 @@ export function Home() {
           <p>ONGs e protetores fazem a diferença em cada etapa da adoção.</p>
           <div className="partner-marks" aria-label="Espaços para instituições parceiras">
             <span className="partner-mark" aria-label="Instituição parceira">
-              <span aria-hidden="true">🐾</span>
+              <PawPrint size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <span className="partner-mark" aria-label="Instituição parceira">
-              <span aria-hidden="true">♥</span>
+              <Heart size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <span className="partner-mark" aria-label="Instituição parceira">
-              <span aria-hidden="true">🐾</span>
+              <PawPrint size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <span className="partner-mark" aria-label="Instituição parceira">
-              <span aria-hidden="true">♥</span>
+              <Heart size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </div>
         </div>
@@ -351,7 +352,7 @@ export function Home() {
               <p className="testimonial-quote">{testimonial.quote}</p>
               <div className="testimonial-author">
                 <span className="testimonial-avatar" aria-hidden="true">
-                  {testimonial.avatar}
+                  <testimonial.avatar size={20} strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <span>
                   <strong>{testimonial.name}</strong>

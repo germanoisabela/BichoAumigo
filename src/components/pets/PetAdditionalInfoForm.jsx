@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import {
   MAX_DESCRIPTION_LENGTH,
   MIN_DESCRIPTION_LENGTH,
@@ -69,7 +70,7 @@ export function PetAdditionalInfoForm({ values, errors, onChange, onToggleHealth
                     onChange={() => onToggleHealth(option)}
                   />
                   <span className="pet-health-check" aria-hidden="true">
-                    {checked ? '✓' : ''}
+                    {checked && <Check size={14} strokeWidth={2} aria-hidden="true" />}
                   </span>
                   {option}
                 </label>

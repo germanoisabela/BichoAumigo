@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Upload, X } from 'lucide-react';
 import { MAX_PET_PHOTOS } from '../../constants/petForm';
 import './PetPhotoUploader.css';
 
@@ -75,7 +76,7 @@ export function PetPhotoUploader({
         />
 
         <span className="pet-photo-dropzone-icon" aria-hidden="true">
-          ⇧
+          <Upload size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
         <strong>{remaining > 0 ? 'Arraste as fotos aqui' : 'Limite de fotos atingido'}</strong>
         <span>
@@ -117,7 +118,7 @@ export function PetPhotoUploader({
                   onClick={() => onRemove(photo.id)}
                   aria-label={`Remover foto ${index + 1}`}
                 >
-                  ×
+                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </li>

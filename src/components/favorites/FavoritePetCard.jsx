@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowRight, Heart, MapPin } from 'lucide-react';
 
 function shortAge(age) {
   return age ? age.replace('Aproximadamente ', '') : null;
@@ -52,7 +53,7 @@ export function FavoritePetCard({ pet, onRemove }) {
           onClick={() => onRemove(pet)}
           aria-label={`Remover ${pet.name} dos favoritos`}
         >
-          <span aria-hidden="true">♥</span>
+          <Heart size={16} strokeWidth={1.75} fill="currentColor" aria-hidden="true" />
         </button>
       </div>
 
@@ -67,13 +68,15 @@ export function FavoritePetCard({ pet, onRemove }) {
         {meta && <p className="favorite-card-meta">{meta}</p>}
 
         <p className="favorite-card-owner">
-          <span aria-hidden="true">⌖</span>
+          <span aria-hidden="true">
+            <MapPin size={16} strokeWidth={1.75} />
+          </span>
           {pet.owner?.name}
           {pet.owner?.location ? ` · ${pet.owner.location}` : ''}
         </p>
 
         <Link className="favorite-card-link" to={profilePath}>
-          Ver perfil <span aria-hidden="true">→</span>
+          Ver perfil <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </div>
     </article>

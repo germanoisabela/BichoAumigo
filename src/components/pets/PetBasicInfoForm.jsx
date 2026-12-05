@@ -1,3 +1,4 @@
+import { Mars, PawPrint, Venus } from 'lucide-react';
 import { PetFormField } from './PetFormField';
 import { PetFormSection } from './PetFormSection';
 import { PET_SEXES, PET_SIZES, PET_SPECIES, PET_STATUS_OPTIONS } from '../../constants/petForm';
@@ -33,7 +34,7 @@ export function PetBasicInfoForm({ values, errors, photos, onChange }) {
           {coverPhoto ? (
             <img src={coverPhoto.url} alt={`Foto de capa de ${values.name || 'seu animal'}`} />
           ) : (
-            <span aria-hidden="true">🐾</span>
+            <PawPrint size={24} strokeWidth={1.75} aria-hidden="true" />
           )}
           <figcaption>{coverPhoto ? 'Foto de capa' : 'A capa aparece aqui'}</figcaption>
         </figure>
@@ -64,7 +65,7 @@ export function PetBasicInfoForm({ values, errors, photos, onChange }) {
               <option value="">Selecione a espécie</option>
               {PET_SPECIES.map((species) => (
                 <option key={species.value} value={species.value}>
-                  {species.icon} {species.label}
+                  {species.label}
                 </option>
               ))}
             </select>
@@ -119,7 +120,11 @@ export function PetBasicInfoForm({ values, errors, photos, onChange }) {
                       checked={checked}
                       onChange={() => onChange('sex', option.value)}
                     />
-                    <span aria-hidden="true">{option.value === 'Macho' ? '♂' : '♀'}</span>
+                    {option.value === 'Macho' ? (
+                      <Mars size={16} strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Venus size={16} strokeWidth={1.75} aria-hidden="true" />
+                    )}
                     {option.label}
                   </label>
                 );
@@ -230,7 +235,7 @@ export function PetBasicInfoForm({ values, errors, photos, onChange }) {
                       onChange={() => onChange('status', option.value)}
                     />
                     <span className="pet-status-icon" aria-hidden="true">
-                      {option.icon}
+                      <option.icon size={16} strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span className="pet-status-copy">
                       <strong>{option.label}</strong>

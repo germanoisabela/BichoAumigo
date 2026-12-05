@@ -50,8 +50,8 @@
   line-height: 1.15;
 }
 
-.secure-label > span {
-  font-size: 16px;
+.secure-label > svg {
+  flex: 0 0 auto;
 }
 
 .login-panel {

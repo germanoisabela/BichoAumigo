@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Camera, Pencil } from 'lucide-react';
 import { saveOwnProfile, uploadProfileAvatar } from '../../services/profilesService';
 
 const EMPTY_ADDRESS = {
@@ -65,7 +66,7 @@ function initials(name) {
       .slice(0, 2)
       .map((part) => part[0])
       .join('')
-      .toUpperCase() || '🐾'
+      .toUpperCase() || 'U'
   );
 }
 
@@ -292,7 +293,7 @@ export function ProfilePersonalForm({ profile, authUserId, onProfileUpdated }) {
           </h2>
         </div>
         <span className="profile-block-icon" aria-hidden="true">
-          ✎
+          <Pencil size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
       </header>
 
@@ -320,7 +321,7 @@ export function ProfilePersonalForm({ profile, authUserId, onProfileUpdated }) {
               type="button"
               onClick={() => avatarInput.current?.click()}
             >
-              <span aria-hidden="true">📷</span> Alterar foto
+              <Camera size={16} strokeWidth={1.75} aria-hidden="true" /> Alterar foto
             </button>
             <p>JPG, PNG ou WebP · até 5 MB</p>
           </div>

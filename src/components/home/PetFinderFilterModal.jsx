@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, X } from 'lucide-react';
 import { CATEGORIES } from '../../constants/categories';
 import { ALL } from '../../constants/filters';
 import { PET_STATUS, STATUS_FILTERS } from '../../constants/petStatuses';
@@ -86,7 +87,7 @@ export function PetFinderFilterModal({ category, status, filters, onApply, onCle
             aria-label="Fechar filtros"
             onClick={onClose}
           >
-            ×
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </header>
 
@@ -200,7 +201,7 @@ export function PetFinderFilterModal({ category, status, filters, onApply, onCle
               Limpar filtros
             </button>
             <button className="finder-apply-button" type="submit">
-              Ver animais encontrados <span aria-hidden="true">→</span>
+              Ver animais encontrados <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </footer>
         </form>

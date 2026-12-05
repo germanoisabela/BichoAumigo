@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
+import { PawPrint, Plus } from 'lucide-react';
 
 export function EmptyPetsState({ filtering = false, onClearFilters }) {
   return (
     <section className="managed-empty-state" aria-live="polite">
       <span className="managed-empty-icon" aria-hidden="true">
-        🐾
+        <PawPrint size={20} strokeWidth={1.75} aria-hidden="true" />
       </span>
       <h2>
         {filtering ? 'Nenhum bichinho encontrado' : 'Sua lista está esperando o primeiro pet'}
@@ -20,7 +21,7 @@ export function EmptyPetsState({ filtering = false, onClearFilters }) {
         </button>
       )}
       <Link className="managed-button-primary" to="/cadastrar-animal">
-        + Cadastrar novo animal
+        <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Cadastrar novo animal
       </Link>
     </section>
   );

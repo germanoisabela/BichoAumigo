@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LockKeyhole } from 'lucide-react';
 import {
   getAuthErrorMessage,
   requestEmailChange,
@@ -79,7 +80,7 @@ export function ProfileLoginForm({ email }) {
           <h2 id="profile-security-title">Login e segurança</h2>
         </div>
         <span className="profile-block-icon" aria-hidden="true">
-          ♙
+          <LockKeyhole size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
       </header>
 

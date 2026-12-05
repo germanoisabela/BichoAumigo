@@ -27,7 +27,7 @@ export function CategorySelector() {
               {image ? (
                 <img src={image} alt="" loading="lazy" />
               ) : (
-                <span>{item.name === 'Outros' ? '+' : '🐾'}</span>
+                <item.icon size={20} strokeWidth={1.75} aria-hidden="true" />
               )}
             </span>
             <span>{item.label}</span>

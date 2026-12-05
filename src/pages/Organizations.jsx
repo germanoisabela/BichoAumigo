@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowRight, MapPin, PawPrint } from 'lucide-react';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Loading } from '../components/common/Loading';
@@ -46,21 +47,21 @@ export function Organizations() {
                   role="img"
                   aria-label={`Foto de ${organization.name} não disponível`}
                 >
-                  <span aria-hidden="true">🐾</span>
+                  <PawPrint size={24} strokeWidth={1.75} aria-hidden="true" />
                 </div>
               )}
 
               <div className="organization-body">
                 <h2>{organization.name}</h2>
                 <p className="organization-location">
-                  <span aria-hidden="true">⌖</span> {organization.location}
+                  <MapPin size={16} strokeWidth={1.75} aria-hidden="true" /> {organization.location}
                 </p>
                 <p className="organization-description">
                   {organization.about ||
                     'Instituição dedicada ao acolhimento e à adoção responsável de animais.'}
                 </p>
                 <Link className="organization-link" to={`/responsavel/${organization.id}`}>
-                  Ver perfil <span aria-hidden="true">→</span>
+                  Ver perfil <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
             </article>

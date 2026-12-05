@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck } from 'lucide-react';
 import { AccountSidebar } from '../components/account/AccountSidebar';
 import { ProfileLoginForm } from '../components/account/ProfileLoginForm';
 import { DeleteAccountModal } from '../components/settings/DeleteAccountModal';
@@ -134,7 +135,10 @@ export function SettingsPage() {
   return (
     <main className="profile-edit-page settings-page">
       <Link className="profile-edit-back" to={returnPath}>
-        <span aria-hidden="true">←</span> Voltar
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar
       </Link>
 
       <header className="settings-page-heading">
@@ -162,7 +166,11 @@ export function SettingsPage() {
           >
             <div className="settings-security-status">
               <span className="settings-status-icon" aria-hidden="true">
-                {session?.user?.email_confirmed_at ? '✓' : '!'}
+                {session?.user?.email_confirmed_at ? (
+                  <CircleCheck size={20} strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <CircleAlert size={20} strokeWidth={1.75} aria-hidden="true" />
+                )}
               </span>
               <div>
                 <strong>
@@ -268,7 +276,7 @@ export function SettingsPage() {
                 <span>Revise ou atualize suas informações de perfil.</span>
               </div>
               <Link to="/perfil" state={{ from: '/configuracoes' }}>
-                Editar perfil <span aria-hidden="true">→</span>
+                Editar perfil <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </div>
           </SettingsSectionCard>
@@ -279,15 +287,15 @@ export function SettingsPage() {
             description="Encontre orientações e informações sobre a plataforma."
           >
             <Link className="settings-link-row" to="/duvidas">
-              Central de Ajuda e Dúvidas Frequentes <span aria-hidden="true">→</span>
+              Central de Ajuda e Dúvidas Frequentes <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <Link className="settings-document-row" to="/privacidade">
               <span>Política de Privacidade</span>
-              <span aria-hidden="true">→</span>
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <Link className="settings-document-row" to="/termos-de-uso">
               <span>Termos de Uso</span>
-              <span aria-hidden="true">→</span>
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Link>
             <div className="settings-about">
               <strong>Sobre o projeto</strong>

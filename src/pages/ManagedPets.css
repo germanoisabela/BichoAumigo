@@ -180,8 +180,8 @@
   font-weight: 800;
 }
 
-.managed-owner-count > span {
-  font-size: 12px;
+.managed-owner-count > svg {
+  flex: 0 0 auto;
 }
 
 .managed-filters {
@@ -210,8 +210,8 @@
   box-shadow: 0 0 0 3px rgba(236, 159, 37, 0.15);
 }
 
-.managed-search > span[aria-hidden='true'] {
-  font-size: 19px;
+.managed-search > svg {
+  flex: 0 0 auto;
 }
 
 .managed-search input {

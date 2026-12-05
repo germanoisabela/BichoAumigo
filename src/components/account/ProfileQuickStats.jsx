@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { ArrowRight, Heart, PawPrint } from 'lucide-react';
 
 export function ProfileQuickStats({ favoriteCount, petCount, petsLoading, petsError }) {
   const stats = [
@@ -7,21 +8,21 @@ export function ProfileQuickStats({ favoriteCount, petCount, petsLoading, petsEr
       value: favoriteCount,
       detail: 'Veja os pets que você salvou.',
       to: '/favoritos',
-      icon: '♥',
+      icon: Heart,
     },
     {
       label: 'Meus animais cadastrados',
       value: petsError ? '—' : petsLoading ? '…' : petCount,
       detail: petsError ? 'Não foi possível carregar agora.' : 'Gerencie seus anúncios.',
       to: '/meus-animais',
-      icon: '🐾',
+      icon: PawPrint,
     },
     {
       label: 'Adoções e apadrinhamentos',
       value: 'Direto',
       detail: 'Combine com a ONG ou o protetor.',
       to: '/ongs',
-      icon: '♡',
+      icon: Heart,
     },
   ];
 
@@ -42,7 +43,7 @@ export function ProfileQuickStats({ favoriteCount, petCount, petsLoading, petsEr
         {stats.map((stat) => (
           <Link className="profile-quick-stat" to={stat.to} key={stat.label}>
             <span className="profile-quick-stat-icon" aria-hidden="true">
-              {stat.icon}
+              <stat.icon size={20} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <span className="profile-quick-stat-copy">
               <span>{stat.label}</span>
@@ -50,7 +51,7 @@ export function ProfileQuickStats({ favoriteCount, petCount, petsLoading, petsEr
               <small>{stat.detail}</small>
             </span>
             <span className="profile-quick-stat-arrow" aria-hidden="true">
-              →
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </Link>
         ))}

@@ -113,9 +113,8 @@
   box-shadow: 0 0 0 3px rgba(236, 159, 37, 0.18);
 }
 
-.favorites-search > span[aria-hidden='true'] {
-  font-size: 20px;
-  line-height: 1;
+.favorites-search > svg {
+  flex: 0 0 auto;
 }
 
 .favorites-search input {

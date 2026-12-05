@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowUpRight, Heart, MapPin, PawPrint } from 'lucide-react';
 import { buildWhatsAppUrl } from '../../utils/phone';
 import { useAuth } from '../../hooks/useAuth';
 import { EmptyState } from '../common/EmptyState';
@@ -17,7 +18,10 @@ export function OwnerProfile({ owner, pets, onBack }) {
   return (
     <main className="owner-profile">
       <button className="profile-back" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Voltar
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar
       </button>
 
       <section className="owner-intro" aria-labelledby="owner-name">
@@ -36,7 +40,7 @@ export function OwnerProfile({ owner, pets, onBack }) {
             <h1 id="owner-name">{owner.name}</h1>
             <span className="owner-type-badge">{isOrganization ? 'ONG' : 'Protetor independente'}</span>
           </div>
-          <p className="owner-location"><span aria-hidden="true">⌖</span> {owner.location}</p>
+          <p className="owner-location"><MapPin size={16} strokeWidth={1.75} aria-hidden="true" /> {owner.location}</p>
           <p className="owner-description">{owner.about}</p>
           <dl className="owner-facts">
             <div><dt>Perfil</dt><dd>{owner.description}</dd></div>
@@ -69,12 +73,14 @@ export function OwnerProfile({ owner, pets, onBack }) {
           <h2 id="owner-contact-title">Fale com {isOrganization ? 'a ONG' : owner.name}</h2>
           <p>Entre em contato para saber mais sobre os pets, entender o processo e conversar sobre uma adoção responsável.</p>
           <div className="contact-organization">
-            <span className="contact-mark" aria-hidden="true">{isOrganization ? '🐾' : '♡'}</span>
+            <span className="contact-mark" aria-hidden="true">
+              {isOrganization ? <PawPrint size={20} strokeWidth={1.75} /> : <Heart size={20} strokeWidth={1.75} />}
+            </span>
             <span><strong>{owner.name}</strong><small>{owner.location}</small></span>
           </div>
         </div>
         <a className="contact-button" href={whatsappUrl} target="_blank" rel="noreferrer">
-          Conversar pelo WhatsApp <span aria-hidden="true">↗</span>
+          Conversar pelo WhatsApp <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </a>
         <p className="contact-demo-note">
           {owner.whatsappNumber

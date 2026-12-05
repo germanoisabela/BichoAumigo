@@ -123,9 +123,8 @@
 	font-size: 12px;
 }
 
-.header-search > span:last-child {
-	font-size: 22px;
-	line-height: 1;
+.header-search > svg {
+	flex: 0 0 auto;
 }
 
 .header-actions {
@@ -268,9 +267,9 @@
 		
 	}
 
-	.login-button span {
-			font-size: 17px;
-		
+	.login-button svg {
+			width: 17px;
+			height: 17px;
 	}
 
 	.favorite-button {

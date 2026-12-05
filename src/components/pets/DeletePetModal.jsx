@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { TriangleAlert, X } from 'lucide-react';
 
 export function DeletePetModal({ pet, onClose, onConfirm, deleting, error }) {
   useEffect(() => {
@@ -31,10 +32,10 @@ export function DeletePetModal({ pet, onClose, onConfirm, deleting, error }) {
           disabled={deleting}
           aria-label="Fechar confirmação"
         >
-          ×
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
         <span className="managed-delete-icon" aria-hidden="true">
-          !
+          <TriangleAlert size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
         <h2 id="delete-managed-pet-title">Remover {pet.name}?</h2>
         <p id="delete-managed-pet-description">

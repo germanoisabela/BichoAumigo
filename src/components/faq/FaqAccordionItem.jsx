@@ -1,3 +1,5 @@
+import { Minus, Plus } from 'lucide-react';
+
 export function FaqAccordionItem({ item, expanded, onToggle }) {
   const questionId = `faq-question-${item.id}`;
   const answerId = `faq-answer-${item.id}`;
@@ -15,7 +17,11 @@ export function FaqAccordionItem({ item, expanded, onToggle }) {
         >
           <span>{item.question}</span>
           <span className="faq-toggle-icon" aria-hidden="true">
-            {expanded ? '−' : '+'}
+            {expanded ? (
+              <Minus size={16} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+            )}
           </span>
         </button>
       </h3>

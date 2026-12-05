@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
 import { FaqAccordionItem } from '../components/faq/FaqAccordionItem';
 import { FaqCategoryFilter } from '../components/faq/FaqCategoryFilter';
 import { FaqContactBanner } from '../components/faq/FaqContactBanner';
@@ -83,7 +84,7 @@ export function Faq() {
           </div>
         ) : (
           <div className="faq-empty-state" role="status">
-            <span aria-hidden="true">🔎</span>
+            <Search size={20} strokeWidth={1.75} aria-hidden="true" />
             <h3>Não encontramos essa resposta</h3>
             <p>Tente outras palavras ou escolha uma categoria diferente.</p>
             <button type="button" onClick={clearFilters}>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import { PET_STATUS_OPTIONS } from '../../constants/petForm';
 import { SponsorshipOptionsFields } from './SponsorshipOptionsFields';
 
@@ -50,7 +51,7 @@ export function EditPetModal({ pet, onClose, onSave, saving, error }) {
           disabled={saving}
           aria-label="Fechar edição"
         >
-          ×
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
         <p className="section-eyebrow">Atualizar anúncio</p>
         <h2 id="edit-managed-pet-title">Editar {pet.name}</h2>

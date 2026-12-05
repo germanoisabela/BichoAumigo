@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { ArrowLeft, ArrowUpRight, Heart, PawPrint } from 'lucide-react';
 import { useFavorites } from '../../hooks/useFavorites';
 import { buildWhatsAppUrl } from '../../utils/phone';
 import { SponsorshipModal } from './SponsorshipModal';
@@ -21,7 +22,10 @@ export function PetProfile({ pet, onBack }) {
   return (
     <main className="profile-page">
       <button className="profile-back" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Voltar para os animais
+        <span aria-hidden="true">
+          <ArrowLeft size={16} strokeWidth={1.75} />
+        </span>{' '}
+        Voltar para os animais
       </button>
 
       <section className="profile-intro" aria-labelledby="profile-name">
@@ -51,7 +55,12 @@ export function PetProfile({ pet, onBack }) {
             aria-pressed={favorite}
             onClick={() => toggleFavorite(pet.id)}
           >
-            <span aria-hidden="true">{favorite ? '♥' : '♡'}</span>
+            <Heart
+              size={20}
+              strokeWidth={1.75}
+              fill={favorite ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
           </button>
           {photos.length > 0 && (
             <span className="profile-photo-count">
@@ -119,7 +128,7 @@ export function PetProfile({ pet, onBack }) {
                 <dt>Responsável</dt>
                 <dd>
                   <Link className="owner-profile-link" to={`/responsavel/${pet.owner.id}`}>
-                    {pet.owner.name} <span aria-hidden="true">↗</span>
+                    {pet.owner.name} <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
                   </Link>
                 </dd>
               </div>
@@ -139,7 +148,7 @@ export function PetProfile({ pet, onBack }) {
 
           {pet.sponsorshipEnabled && (
             <p className="profile-sponsors-count">
-              <span aria-hidden="true">♥</span> {sponsorsCount}{' '}
+              <Heart size={16} strokeWidth={1.75} aria-hidden="true" /> {sponsorsCount}{' '}
               {sponsorsCount === 1 ? 'pessoa já apoia' : 'pessoas já apoiam'} {pet.name}
             </p>
           )}
@@ -197,7 +206,11 @@ export function PetProfile({ pet, onBack }) {
           </p>
           <div className="contact-organization">
             <span className="contact-mark" aria-hidden="true">
-              {pet.owner.type === 'organization' ? '🐾' : '♡'}
+              {pet.owner.type === 'organization' ? (
+                <PawPrint size={20} strokeWidth={1.75} />
+              ) : (
+                <Heart size={20} strokeWidth={1.75} />
+              )}
             </span>
             <span>
               <strong>{pet.owner.name}</strong>
@@ -207,7 +220,8 @@ export function PetProfile({ pet, onBack }) {
         </div>
         <div className="profile-contact-actions">
           <a className="contact-button" href={contactUrl} target="_blank" rel="noreferrer">
-            Conversar pelo WhatsApp <span aria-hidden="true">↗</span>
+            Conversar pelo WhatsApp{' '}
+            <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </a>
           {pet.sponsorshipEnabled && (
             <button
@@ -215,7 +229,7 @@ export function PetProfile({ pet, onBack }) {
               type="button"
               onClick={() => setSponsorshipOpen(true)}
             >
-              <span aria-hidden="true">♥</span> Apadrinhar este pet
+              <Heart size={16} strokeWidth={1.75} aria-hidden="true" /> Apadrinhar este pet
             </button>
           )}
         </div>

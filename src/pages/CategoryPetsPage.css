@@ -221,8 +221,9 @@
   text-align: center;
 }
 
-.category-empty-state > span {
-  font-size: 30px;
+.category-empty-state > svg {
+  width: 20px;
+  height: 20px;
 }
 
 .category-empty-state h2,
