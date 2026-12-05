@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 import { PET_STATUS_OPTIONS } from '../../constants/petForm';
+import { SponsorshipOptionsFields } from './SponsorshipOptionsFields';
 
 export function EditPetModal({ pet, onClose, onSave, saving, error }) {
-  const [name, setName] = useState(pet.name);
-  const [description, setDescription] = useState(pet.description ?? '');
-  const [status, setStatus] = useState(pet.status);
+  const [values, setValues] = useState({
+    name: pet.name,
+    description: pet.description ?? '',
+    status: pet.status,
+    sponsorshipEnabled: pet.sponsorshipEnabled,
+    pixKey: pet.pixKey,
+    needs: pet.needs,
+  });
+
+  function handleChange(field, value) {
+    setValues((current) => ({ ...current, [field]: value }));
+  }
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -17,7 +27,7 @@ export function EditPetModal({ pet, onClose, onSave, saving, error }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    onSave({ name, description, status });
+    onSave(values);
   }
 
   return (
@@ -52,8 +62,8 @@ export function EditPetModal({ pet, onClose, onSave, saving, error }) {
               autoFocus
               required
               maxLength={100}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              value={values.name}
+              onChange={(event) => handleChange('name', event.target.value)}
             />
           </label>
 
@@ -61,14 +71,17 @@ export function EditPetModal({ pet, onClose, onSave, saving, error }) {
             História e descrição
             <textarea
               maxLength={1500}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              value={values.description}
+              onChange={(event) => handleChange('description', event.target.value)}
             />
           </label>
 
           <label>
             Status do anúncio
-            <select value={status} onChange={(event) => setStatus(event.target.value)}>
+            <select
+              value={values.status}
+              onChange={(event) => handleChange('status', event.target.value)}
+            >
               {PET_STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -76,6 +89,12 @@ export function EditPetModal({ pet, onClose, onSave, saving, error }) {
               ))}
             </select>
           </label>
+
+          <SponsorshipOptionsFields
+            values={values}
+            onChange={handleChange}
+            idPrefix={`edit-pet-${pet.id}`}
+          />
 
           {error && (
             <p className="managed-modal-error" role="alert">
@@ -95,7 +114,7 @@ export function EditPetModal({ pet, onClose, onSave, saving, error }) {
             <button
               type="submit"
               className="managed-button-primary"
-              disabled={saving || !name.trim()}
+              disabled={saving || !values.name.trim()}
             >
               {saving ? 'Salvando...' : 'Salvar alterações'}
             </button>

@@ -86,8 +86,36 @@ export function mapPetRow(row) {
     description: row.descricao || '',
     health: Array.isArray(row.saude) ? row.saude.filter(Boolean) : [],
     location: row.localizacao || null,
+    sponsorshipEnabled: Boolean(row.aceita_apadrinhamento),
+    pixKey: row.chave_pix || '',
+    needs: [],
+    sponsorsCount: 0,
     owner: mapOwner(row),
   };
+}
+
+function mapNeedRow(row) {
+  return {
+    id: row.id_necessidade,
+    type: row.tipo,
+    description: row.descricao,
+    estimatedValue: row.valor_estimado,
+    fulfilled: row.atendido,
+  };
+}
+
+async function getNeedsByPetIds(petIds) {
+  if (petIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from('necessidades_pet')
+    .select('id_necessidade, id_pet, tipo, descricao, valor_estimado, atendido')
+    .in('id_pet', petIds)
+    .eq('atendido', false)
+    .order('data_cadastro', { ascending: true });
+
+  if (error) throw error;
+  return data.map((row) => ({ petId: row.id_pet, ...mapNeedRow(row) }));
 }
 
 export async function listPets() {
@@ -113,7 +141,12 @@ export async function listPetsByOwner(ownerId) {
     .order('data_cadastro', { ascending: false });
 
   if (error) throw error;
-  return data.map(mapPetRow);
+  const pets = data.map(mapPetRow);
+  const needs = await getNeedsByPetIds(pets.map((pet) => pet.id));
+  return pets.map((pet) => ({
+    ...pet,
+    needs: needs.filter((need) => need.petId === pet.id),
+  }));
 }
 
 export async function countPetsByOwner(ownerId) {
@@ -140,7 +173,30 @@ export async function getPetDetails(id) {
     .maybeSingle();
 
   if (error) throw error;
-  return data ? mapPetRow(data) : null;
+  if (!data) return null;
+
+  const pet = mapPetRow(data);
+  if (!pet.sponsorshipEnabled) return pet;
+
+  const [{ data: needs, error: needsError }, { data: sponsorsCount, error: countError }] =
+    await Promise.all([
+      supabase
+        .from('necessidades_pet')
+        .select('id_necessidade, id_pet, tipo, descricao, valor_estimado, atendido')
+        .eq('id_pet', petId)
+        .eq('atendido', false)
+        .order('data_cadastro', { ascending: true }),
+      supabase.rpc('contar_apadrinhamentos_pet', { p_id_pet: petId }),
+    ]);
+
+  if (needsError) throw needsError;
+  if (countError) throw countError;
+
+  return {
+    ...pet,
+    needs: needs.map(mapNeedRow),
+    sponsorsCount: Number(sponsorsCount ?? 0),
+  };
 }
 
 // ------------------------------------------------------------
@@ -253,6 +309,8 @@ export async function createPet({ ownerId, authUserId, values, photos }) {
         bairro: values.neighborhood.trim() || null,
         cidade: values.city.trim() || null,
         estado: values.state.trim().toUpperCase() || null,
+        aceita_apadrinhamento: Boolean(values.sponsorshipEnabled),
+        chave_pix: values.sponsorshipEnabled ? values.pixKey?.trim() || null : null,
       })
       .select('id_pet, nome')
       .single();
@@ -278,6 +336,25 @@ export async function createPet({ ownerId, authUserId, values, photos }) {
       throw photosError;
     }
 
+    const needs = values.sponsorshipEnabled
+      ? (values.needs ?? [])
+          .filter((need) => need.description.trim())
+          .map((need) => ({
+            id_pet: pet.id_pet,
+            tipo: need.type || 'outro',
+            descricao: need.description.trim(),
+            valor_estimado: need.estimatedValue ? Number(need.estimatedValue) : null,
+          }))
+      : [];
+
+    if (needs.length > 0) {
+      const { error: needsError } = await supabase.from('necessidades_pet').insert(needs);
+      if (needsError) {
+        await supabase.from('pets').delete().eq('id_pet', pet.id_pet);
+        throw needsError;
+      }
+    }
+
     return pet;
   } catch (error) {
     await removeUploadedPhotos(uploaded.map((file) => file.path));
@@ -285,7 +362,11 @@ export async function createPet({ ownerId, authUserId, values, photos }) {
   }
 }
 
-export async function updateManagedPet(ownerId, petId, { name, description, status }) {
+export async function updateManagedPet(
+  ownerId,
+  petId,
+  { name, description, status, sponsorshipEnabled, pixKey, needs = [] },
+) {
   const numericOwnerId = Number(ownerId);
   const numericPetId = Number(petId);
   const dbStatus = PET_STATUS_TO_DB[status];
@@ -300,6 +381,8 @@ export async function updateManagedPet(ownerId, petId, { name, description, stat
       nome: name.trim(),
       descricao: description.trim(),
       status_pet: dbStatus,
+      aceita_apadrinhamento: Boolean(sponsorshipEnabled),
+      chave_pix: sponsorshipEnabled ? pixKey?.trim() || null : null,
     })
     .eq('id_usuario', numericOwnerId)
     .eq('id_pet', numericPetId)
@@ -308,6 +391,30 @@ export async function updateManagedPet(ownerId, petId, { name, description, stat
 
   if (error) throw error;
   if (!data) throw new Error('O animal não foi encontrado ou não pertence a esta conta.');
+
+  const { error: removeNeedsError } = await supabase
+    .from('necessidades_pet')
+    .delete()
+    .eq('id_pet', numericPetId)
+    .eq('atendido', false);
+  if (removeNeedsError) throw removeNeedsError;
+
+  const nextNeeds = sponsorshipEnabled
+    ? (needs ?? [])
+        .filter((need) => need.description.trim())
+        .map((need) => ({
+          id_pet: numericPetId,
+          tipo: need.type || 'outro',
+          descricao: need.description.trim(),
+          valor_estimado: need.estimatedValue ? Number(need.estimatedValue) : null,
+          atendido: Boolean(need.fulfilled),
+        }))
+    : [];
+
+  if (nextNeeds.length > 0) {
+    const { error: addNeedsError } = await supabase.from('necessidades_pet').insert(nextNeeds);
+    if (addNeedsError) throw addNeedsError;
+  }
 }
 
 export async function updateManagedPetStatus(ownerId, petId, status) {
@@ -373,4 +480,89 @@ export async function deleteManagedPet(ownerId, petId) {
   }
 
   return { storageCleanupFailed: Boolean(storageError) };
+}
+
+export async function createSponsorship({ petId, userId = null, type, details }) {
+  const numericPetId = Number(petId);
+  const numericUserId = userId === null ? null : Number(userId);
+  const allowedTypes = new Set(['pix', 'remedio_insumo', 'mensal']);
+
+  if (
+    !Number.isSafeInteger(numericPetId) ||
+    numericPetId <= 0 ||
+    (numericUserId !== null && (!Number.isSafeInteger(numericUserId) || numericUserId <= 0)) ||
+    !allowedTypes.has(type)
+  ) {
+    throw new Error('Dados inválidos para registrar o apadrinhamento.');
+  }
+
+  const { error } = await supabase.from('apadrinhamentos').insert({
+    id_pet: numericPetId,
+    id_usuario: numericUserId,
+    tipo_apoio: type,
+    detalhe_apoio: details,
+  });
+
+  if (error) throw error;
+  return true;
+}
+
+function mapSponsorshipRows(rows, petNames) {
+  return rows.map((row) => ({
+    id: row.id_apadrinhamento,
+    idPet: row.id_pet,
+    petName: petNames.get(row.id_pet) ?? 'Animal',
+    type: row.tipo_apoio,
+    details: row.detalhe_apoio ?? {},
+    status: row.status,
+    createdAt: row.criado_em,
+  }));
+}
+
+export async function listSponsorshipsByUser(userId) {
+  const numericUserId = Number(userId);
+  if (!Number.isSafeInteger(numericUserId) || numericUserId <= 0) return [];
+
+  const { data: rows, error } = await supabase
+    .from('apadrinhamentos')
+    .select('id_apadrinhamento, id_pet, tipo_apoio, detalhe_apoio, status, criado_em')
+    .eq('id_usuario', numericUserId)
+    .order('criado_em', { ascending: false });
+
+  if (error) throw error;
+  if (rows.length === 0) return [];
+
+  const petIds = [...new Set(rows.map((row) => row.id_pet))];
+  const { data: pets, error: petsError } = await supabase
+    .from('pets_publicos')
+    .select('id_pet, nome')
+    .in('id_pet', petIds);
+
+  if (petsError) throw petsError;
+  return mapSponsorshipRows(rows, new Map(pets.map((pet) => [pet.id_pet, pet.nome])));
+}
+
+export async function listSponsorshipsByOwner(ownerId) {
+  const numericOwnerId = Number(ownerId);
+  if (!Number.isSafeInteger(numericOwnerId) || numericOwnerId <= 0) return [];
+
+  const { data: pets, error: petsError } = await supabase
+    .from('pets')
+    .select('id_pet, nome')
+    .eq('id_usuario', numericOwnerId);
+
+  if (petsError) throw petsError;
+  if (pets.length === 0) return [];
+
+  const { data: rows, error } = await supabase
+    .from('apadrinhamentos')
+    .select('id_apadrinhamento, id_pet, tipo_apoio, detalhe_apoio, status, criado_em')
+    .in(
+      'id_pet',
+      pets.map((pet) => pet.id_pet),
+    )
+    .order('criado_em', { ascending: false });
+
+  if (error) throw error;
+  return mapSponsorshipRows(rows, new Map(pets.map((pet) => [pet.id_pet, pet.nome])));
 }

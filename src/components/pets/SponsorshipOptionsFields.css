@@ -1,0 +1,123 @@
+.sponsorship-options {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.sponsorship-options legend {
+  padding: 0 5px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sponsorship-options-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 13px;
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sponsorship-options-toggle input {
+  margin-top: 2px;
+  accent-color: var(--color-orange-dark);
+}
+
+.sponsorship-options-fields {
+  display: grid;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.sponsorship-options-fields > label,
+.sponsorship-needs-editor > strong {
+  color: var(--color-ink-soft);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sponsorship-options-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: white;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.sponsorship-options-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: white;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.sponsorship-needs-editor {
+  display: grid;
+  gap: 9px;
+  margin-top: 7px;
+}
+
+.sponsorship-needs-editor ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sponsorship-needs-editor li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #f7f2e8;
+  color: var(--color-ink-soft);
+  font-size: 11px;
+}
+
+.sponsorship-needs-editor li button,
+.sponsorship-need-entry button {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #f5e5c4;
+  color: #75430f;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sponsorship-need-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 0.7fr) minmax(110px, 0.6fr) auto;
+  gap: 7px;
+}
+
+.sponsorship-need-entry button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 620px) {
+  .sponsorship-need-entry {
+    grid-template-columns: 1fr;
+  }
+}

@@ -108,6 +108,39 @@ ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS saude TEXT[] NOT NULL DEFAULT '
 ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS bairro VARCHAR(80);
 ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS cidade VARCHAR(80);
 ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS estado CHAR(2);
+ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS aceita_apadrinhamento BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.pets ADD COLUMN IF NOT EXISTS chave_pix TEXT;
+
+CREATE TABLE IF NOT EXISTS public.necessidades_pet (
+  id_necessidade BIGSERIAL PRIMARY KEY,
+  id_pet BIGINT NOT NULL REFERENCES public.pets(id_pet) ON DELETE CASCADE,
+  tipo VARCHAR(20) NOT NULL DEFAULT 'outro'
+    CHECK (tipo IN ('remedio', 'racao', 'exame', 'insumo', 'outro')),
+  descricao VARCHAR(120) NOT NULL CHECK (LENGTH(BTRIM(descricao)) > 0),
+  valor_estimado NUMERIC(10, 2) CHECK (valor_estimado IS NULL OR valor_estimado >= 0),
+  atendido BOOLEAN NOT NULL DEFAULT FALSE,
+  data_cadastro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_necessidades_pet_pet
+  ON public.necessidades_pet(id_pet);
+
+CREATE TABLE IF NOT EXISTS public.apadrinhamentos (
+  id_apadrinhamento BIGSERIAL PRIMARY KEY,
+  id_pet BIGINT NOT NULL REFERENCES public.pets(id_pet) ON DELETE CASCADE,
+  id_usuario BIGINT REFERENCES public.usuarios(id_usuario) ON DELETE SET NULL,
+  tipo_apoio VARCHAR(20) NOT NULL
+    CHECK (tipo_apoio IN ('pix', 'remedio_insumo', 'mensal')),
+  detalhe_apoio JSONB NOT NULL DEFAULT '{}'::JSONB,
+  status VARCHAR(24) NOT NULL DEFAULT 'pendente'
+    CHECK (status IN ('pendente', 'confirmado')),
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_apadrinhamentos_pet
+  ON public.apadrinhamentos(id_pet);
+CREATE INDEX IF NOT EXISTS idx_apadrinhamentos_usuario
+  ON public.apadrinhamentos(id_usuario);
 
 CREATE TABLE IF NOT EXISTS public.fotos_pet (
   id_foto BIGSERIAL PRIMARY KEY,
@@ -233,6 +266,8 @@ SELECT
   p.status_pet,
   p.data_cadastro,
   p.saude,
+  p.aceita_apadrinhamento,
+  CASE WHEN p.aceita_apadrinhamento THEN p.chave_pix ELSE NULL END AS chave_pix,
   e.nome_especie,
   COALESCE(r.nome_raca, p.raca_texto) AS nome_raca,
   (
@@ -387,6 +422,60 @@ $$;
 
 REVOKE ALL ON FUNCTION public.usuario_e_dono(BIGINT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.usuario_e_dono(BIGINT) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.pet_aceita_apadrinhamento(p_id_pet BIGINT)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.pets p
+    WHERE p.id_pet = p_id_pet
+      AND p.aceita_apadrinhamento = TRUE
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.pet_aceita_apadrinhamento(BIGINT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.pet_aceita_apadrinhamento(BIGINT) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.pet_e_dono(p_id_pet BIGINT)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.pets p
+    WHERE p.id_pet = p_id_pet
+      AND public.usuario_e_dono(p.id_usuario)
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.pet_e_dono(BIGINT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.pet_e_dono(BIGINT) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.contar_apadrinhamentos_pet(p_id_pet BIGINT)
+RETURNS BIGINT
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT COUNT(*)::BIGINT
+  FROM public.apadrinhamentos a
+  JOIN public.pets p ON p.id_pet = a.id_pet
+  WHERE a.id_pet = p_id_pet
+    AND p.aceita_apadrinhamento = TRUE
+    AND a.status IN ('pendente', 'confirmado');
+$$;
+
+REVOKE ALL ON FUNCTION public.contar_apadrinhamentos_pet(BIGINT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.contar_apadrinhamentos_pet(BIGINT) TO anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.save_own_profile(
   p_id_usuario BIGINT,
@@ -704,6 +793,8 @@ ALTER TABLE public.fotos_pet ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.favoritos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.registros_contato ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.solicitacoes_exclusao_conta ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.necessidades_pet ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.apadrinhamentos ENABLE ROW LEVEL SECURITY;
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 
@@ -720,10 +811,15 @@ REVOKE ALL ON TABLE
   public.fotos_pet,
   public.favoritos,
   public.registros_contato,
-  public.solicitacoes_exclusao_conta
+  public.solicitacoes_exclusao_conta,
+  public.necessidades_pet,
+  public.apadrinhamentos
 FROM anon, authenticated;
 
 REVOKE ALL ON SEQUENCE public.solicitacoes_exclusao_conta_id_solicitacao_seq
+FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON SEQUENCE public.necessidades_pet_id_necessidade_seq,
+  public.apadrinhamentos_id_apadrinhamento_seq
 FROM PUBLIC, anon, authenticated;
 
 REVOKE ALL ON public.pets_publicos FROM PUBLIC, anon, authenticated;
@@ -740,6 +836,13 @@ GRANT USAGE, SELECT ON SEQUENCE public.pets_id_pet_seq TO authenticated;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.fotos_pet TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.fotos_pet_id_foto_seq TO authenticated;
+
+GRANT SELECT ON public.necessidades_pet TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.necessidades_pet TO authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.necessidades_pet_id_necessidade_seq TO authenticated;
+GRANT INSERT ON public.apadrinhamentos TO anon, authenticated;
+GRANT SELECT ON public.apadrinhamentos TO authenticated;
+GRANT USAGE, SELECT ON SEQUENCE public.apadrinhamentos_id_apadrinhamento_seq TO anon, authenticated;
 
 -- Remove a policy antiga que liberava a tabela pets inteira para anônimos.
 DROP POLICY IF EXISTS pets_public_read ON public.pets;
@@ -768,6 +871,48 @@ CREATE POLICY pets_owner_manage
   TO authenticated
   USING (public.usuario_e_dono(id_usuario))
   WITH CHECK (public.usuario_e_dono(id_usuario));
+
+DROP POLICY IF EXISTS necessidades_pet_public_read ON public.necessidades_pet;
+CREATE POLICY necessidades_pet_public_read
+  ON public.necessidades_pet
+  FOR SELECT
+  TO anon, authenticated
+  USING (public.pet_aceita_apadrinhamento(id_pet));
+
+DROP POLICY IF EXISTS necessidades_pet_owner_manage ON public.necessidades_pet;
+CREATE POLICY necessidades_pet_owner_manage
+  ON public.necessidades_pet
+  FOR ALL
+  TO authenticated
+  USING (public.pet_e_dono(id_pet))
+  WITH CHECK (public.pet_e_dono(id_pet));
+
+DROP POLICY IF EXISTS apadrinhamentos_insert_enabled_pet ON public.apadrinhamentos;
+CREATE POLICY apadrinhamentos_insert_enabled_pet
+  ON public.apadrinhamentos
+  FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (
+    public.pet_aceita_apadrinhamento(id_pet)
+    AND status = 'pendente'
+    AND (
+      id_usuario IS NULL
+      OR (
+        auth.uid() IS NOT NULL
+        AND public.usuario_e_dono(id_usuario)
+      )
+    )
+  );
+
+DROP POLICY IF EXISTS apadrinhamentos_participant_read ON public.apadrinhamentos;
+CREATE POLICY apadrinhamentos_participant_read
+  ON public.apadrinhamentos
+  FOR SELECT
+  TO authenticated
+  USING (
+    (id_usuario IS NOT NULL AND public.usuario_e_dono(id_usuario))
+    OR public.pet_e_dono(id_pet)
+  );
 
 DROP POLICY IF EXISTS fotos_pet_owner_manage ON public.fotos_pet;
 CREATE POLICY fotos_pet_owner_manage

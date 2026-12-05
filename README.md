@@ -35,11 +35,11 @@ npm run dev        # abre o site em modo de desenvolvimento (endereço mostrado 
 1. Copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL` e
    `VITE_SUPABASE_PUBLISHABLE_KEY` com os valores do projeto Supabase. O `.env` não deve ser
    enviado ao Git.
-2. No Supabase, abra **SQL Editor**, execute [`supabase/setup.sql`](./supabase/setup.sql) e
-   importe os registros reais de usuários, espécies, raças, pets e fotos. O script cria tabelas
-   que estiverem faltando, ativa RLS, cria as views públicas e instala o trigger de cadastro.
-   Execute-o novamente após atualizações para aplicar as políticas de endereço, a função de edição
-   do perfil, o bucket público de avatares e a função segura de solicitação de exclusão de conta.
+2. No Supabase, abra **SQL Editor** e use [`supabase/setup.sql`](./supabase/setup.sql) para
+   configurar um banco novo ou de desenvolvimento, após revisar o conteúdo. Em um banco existente,
+   especialmente em produção, não execute o script inteiro às cegas: ele contém operações `DROP`
+   e alterações de schema. Faça um backup restaurável, teste uma migração revisada em staging e
+   aplique em produção somente o SQL necessário.
 3. Em **Authentication → URL Configuration**, configure a **Site URL** com a URL principal do
    ambiente publicado. Para desenvolvimento local, permita também `http://localhost:5173/**` e
    `http://127.0.0.1:5173/**` em **Redirect URLs**. Inclua nessa lista o domínio publicado. A
@@ -63,6 +63,23 @@ O catálogo ficará vazio até haver registros de pets relacionados a usuários,
 As políticas de escrita de pets exigem que o usuário esteja autenticado pelo Supabase e vinculado
 à coluna `usuarios.auth_user_id`.
 
+### Apadrinhamento de pets
+
+1. Em banco novo/desenvolvimento, configure o schema conforme `supabase/setup.sql`. Em banco
+   existente/produção, faça backup e teste uma migração específica para apadrinhamento em staging
+   antes de aplicá-la; não reexecute o script completo sem revisar suas operações.
+2. Em **Cadastrar animal** ou **Meus animais → Editar**, habilite o apadrinhamento e informe uma
+   chave Pix e/ou necessidades específicas. Sem habilitar a opção, os dados não aparecem no anúncio.
+3. Na página do pet, visitantes podem registrar um apoio via Pix, selecionar um item ou sinalizar
+   uma contribuição mensal. O perfil do pet é público para permitir apoio sem login. O registro fica
+   pendente e o pagamento/entrega são combinados com o responsável; não há cobrança automática nem
+   confirmação automática de pagamento.
+4. A chave Pix cadastrada é exibida publicamente no anúncio habilitado. Use apenas uma chave que o
+   responsável autorize divulgar. O RLS permite inserções anônimas sem dados pessoais, mas limita
+   a leitura dos registros individuais ao padrinho autenticado e ao responsável pelo pet. A página
+   `/perfil` lista os apadrinhamentos feitos pela conta, e o perfil próprio do responsável mostra os
+   apoios recebidos sem expor dados pessoais de padrinhos.
+
 ### Autenticação
 
 - `/cadastro` usa `supabase.auth.signUp` e envia nome, documento, telefone, data de nascimento e
@@ -84,6 +101,26 @@ As políticas de escrita de pets exigem que o usuário esteja autenticado pelo S
 - `/perfil` lê a linha do usuário logado em `usuarios` (o RLS só permite a própria linha).
 - `/redefinir-senha` recebe o link de recuperação e atualiza a senha com
   `supabase.auth.updateUser`.
+- `/privacidade` e `/termos-de-uso` publicam os documentos legais, também ligados no rodapé e no
+  cadastro.
+
+### Publicar na Vercel
+
+1. Conecte o repositório à Vercel e mantenha `main` como branch de produção. Revise as alterações
+   em um Pull Request antes de mesclá-las; não publique diretamente uma branch de trabalho.
+2. Use o diretório raiz do repositório, o comando de build `npm run build` e o diretório de saída
+   `dist`. O arquivo `vercel.json` encaminha rotas do React Router para a aplicação.
+3. Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` nas variáveis de ambiente da
+   Vercel, sem colocá-las no Git. A chave publishable/anon é usada pelo navegador; nunca configure
+   `service_role` ou outra chave secreta em variáveis `VITE_*`. Use um projeto Supabase separado
+   para previews/testes ou não habilite operações de escrita nos previews.
+4. Após definir o domínio publicado, atualize no Supabase **Authentication → URL Configuration**:
+   defina a **Site URL** para o domínio de produção e adicione Redirect URLs exatas para
+   `/auth/callback` e `/redefinir-senha`. Configure URLs de preview somente se forem necessárias.
+5. Antes de promover a versão, teste cadastro/confirmação, login, recuperação de senha, acesso
+   direto às rotas públicas e protegidas, páginas legais e o fluxo de apadrinhamento. Confirme
+   também que o banco de produção tem a migração necessária aplicada e que as políticas RLS estão
+   ativas.
 
 Outros comandos:
 
@@ -132,9 +169,11 @@ As cores e fontes ficam em `src/styles/variables.css`.
 | `/cadastro`         | Criar conta                 | não         |
 | `/redefinir-senha`  | Criar nova senha            | não         |
 | `/duvidas`          | Dúvidas Frequentes (FAQ)    | não         |
+| `/privacidade`      | Política de Privacidade     | não         |
+| `/termos-de-uso`    | Termos de Uso               | não         |
 | `/`                 | Home (busca de animais)     | sim         |
 | `/categorias/:slug` | Animais por categoria       | sim         |
-| `/animais/:id`      | Perfil de um animal         | sim         |
+| `/animais/:id`      | Perfil público de um animal | não         |
 | `/ongs`             | ONGs e instituições         | sim         |
 | `/responsavel/:id`  | Perfil de pessoa ou ONG     | sim         |
 | `/cadastrar-animal` | Cadastrar animal            | sim         |

@@ -5,6 +5,7 @@ import {
 } from '../../constants/petForm';
 import { PetFormField } from './PetFormField';
 import { PetFormSection } from './PetFormSection';
+import { SponsorshipOptionsFields } from './SponsorshipOptionsFields';
 import './PetAdditionalInfoForm.css';
 
 // Segundo bloco: história, cuidados e localização.
@@ -124,6 +125,8 @@ export function PetAdditionalInfoForm({ values, errors, onChange, onToggleHealth
             </PetFormField>
           </div>
         </fieldset>
+
+        <SponsorshipOptionsFields values={values} onChange={onChange} />
       </div>
     </PetFormSection>
   );

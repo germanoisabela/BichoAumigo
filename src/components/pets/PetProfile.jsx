@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useFavorites } from '../../hooks/useFavorites';
 import { buildWhatsAppUrl } from '../../utils/phone';
+import { SponsorshipModal } from './SponsorshipModal';
 import './PetProfile.css';
 
 export function PetProfile({ pet, onBack }) {
   const [activePhoto, setActivePhoto] = useState(0);
+  const [sponsorshipOpen, setSponsorshipOpen] = useState(false);
+  const [sponsorsCount, setSponsorsCount] = useState(pet.sponsorsCount);
   const { isFavorite, toggleFavorite } = useFavorites();
   const favorite = isFavorite(pet.id);
   const photos = [...new Set([pet.image, ...(pet.gallery ?? [])].filter(Boolean))];
@@ -134,6 +137,13 @@ export function PetProfile({ pet, onBack }) {
             </section>
           )}
 
+          {pet.sponsorshipEnabled && (
+            <p className="profile-sponsors-count">
+              <span aria-hidden="true">♥</span> {sponsorsCount}{' '}
+              {sponsorsCount === 1 ? 'pessoa já apoia' : 'pessoas já apoiam'} {pet.name}
+            </p>
+          )}
+
           <p className="profile-demo-note">
             As informações são fornecidas pelo responsável; confirme os detalhes antes da adoção.
           </p>
@@ -195,15 +205,34 @@ export function PetProfile({ pet, onBack }) {
             </span>
           </div>
         </div>
-        <a className="contact-button" href={contactUrl} target="_blank" rel="noreferrer">
-          Conversar pelo WhatsApp <span aria-hidden="true">↗</span>
-        </a>
+        <div className="profile-contact-actions">
+          <a className="contact-button" href={contactUrl} target="_blank" rel="noreferrer">
+            Conversar pelo WhatsApp <span aria-hidden="true">↗</span>
+          </a>
+          {pet.sponsorshipEnabled && (
+            <button
+              className="sponsorship-profile-button"
+              type="button"
+              onClick={() => setSponsorshipOpen(true)}
+            >
+              <span aria-hidden="true">♥</span> Apadrinhar este pet
+            </button>
+          )}
+        </div>
         <p className="contact-demo-note">
           {pet.owner.whatsappNumber
             ? 'Você será direcionado para o WhatsApp do responsável.'
             : 'O WhatsApp do responsável ainda não foi informado.'}
         </p>
       </section>
+
+      {sponsorshipOpen && (
+        <SponsorshipModal
+          pet={{ ...pet, sponsorsCount }}
+          onClose={() => setSponsorshipOpen(false)}
+          onSponsorshipCreated={() => setSponsorsCount((count) => count + 1)}
+        />
+      )}
     </main>
   );
 }

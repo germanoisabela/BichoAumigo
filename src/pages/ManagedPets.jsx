@@ -85,7 +85,15 @@ export function ManagedPets() {
       setLocalPets((current) =>
         (current ?? data ?? []).map((pet) =>
           pet.id === editingPet.id
-            ? { ...pet, name, description: values.description.trim(), status: values.status }
+            ? {
+                ...pet,
+                name,
+                description: values.description.trim(),
+                status: values.status,
+                sponsorshipEnabled: values.sponsorshipEnabled,
+                pixKey: values.sponsorshipEnabled ? values.pixKey.trim() : '',
+                needs: values.sponsorshipEnabled ? values.needs : [],
+              }
             : pet,
         ),
       );

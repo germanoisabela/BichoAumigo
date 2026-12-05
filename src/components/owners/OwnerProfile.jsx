@@ -1,14 +1,18 @@
 import { buildWhatsAppUrl } from '../../utils/phone';
+import { useAuth } from '../../hooks/useAuth';
 import { EmptyState } from '../common/EmptyState';
+import { SponsorshipActivityPanel } from '../account/SponsorshipActivityPanel';
 import { PetGrid } from '../pets/PetGrid';
 import './OwnerProfile.css';
 
 export function OwnerProfile({ owner, pets, onBack }) {
+  const { currentUser } = useAuth();
   const whatsappUrl = buildWhatsAppUrl(
     owner.whatsappNumber,
     `Olá! Gostaria de saber mais sobre os animais do perfil de ${owner.name}.`,
   );
   const isOrganization = owner.type === 'organization';
+  const isOwnProfile = Number(owner.id) === Number(currentUser?.id);
 
   return (
     <main className="owner-profile">
@@ -41,6 +45,8 @@ export function OwnerProfile({ owner, pets, onBack }) {
           </dl>
         </div>
       </section>
+
+      {isOwnProfile && <SponsorshipActivityPanel mode="received" ownerId={owner.id} />}
 
       <section className="owner-pets" aria-labelledby="owner-pets-title">
         <div className="pets-heading">

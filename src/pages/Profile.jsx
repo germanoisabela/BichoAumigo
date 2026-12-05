@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { AccountSidebar } from '../components/account/AccountSidebar';
 import { ProfilePersonalForm } from '../components/account/ProfilePersonalForm';
 import { ProfileQuickStats } from '../components/account/ProfileQuickStats';
+import { SponsorshipActivityPanel } from '../components/account/SponsorshipActivityPanel';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Loading } from '../components/common/Loading';
 import { useAsyncData } from '../hooks/useAsyncData';
@@ -53,6 +54,7 @@ export function Profile() {
             petsLoading={petsLoading}
             petsError={petsError}
           />
+          <SponsorshipActivityPanel mode="made" userId={currentUser.id} />
         </div>
       </div>
     </main>

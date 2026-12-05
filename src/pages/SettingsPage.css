@@ -270,6 +270,13 @@
   text-underline-offset: 3px;
 }
 
+.settings-document-row:hover,
+.settings-document-row:focus-visible {
+  color: #8a4c10;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .settings-current-value {
   color: #6e685f;
   font-size: 10px;
@@ -288,6 +295,7 @@
 .settings-document-row {
   color: #51493f;
   font-size: 11px;
+  text-decoration: none;
 }
 
 .settings-coming-soon {

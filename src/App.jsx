@@ -15,9 +15,11 @@ import { Organizations } from './pages/Organizations';
 import { OwnerDetails } from './pages/OwnerDetails';
 import { PetDetails } from './pages/PetDetails';
 import { Profile } from './pages/Profile';
+import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { Register } from './pages/Register';
 import { ResetPassword } from './pages/ResetPassword';
 import { SettingsPage } from './pages/SettingsPage';
+import { TermsOfUse } from './pages/TermsOfUse';
 
 // Mapa de rotas do site (endereço → página).
 function App() {
@@ -33,9 +35,12 @@ function App() {
         <Route path="/cadastro" element={<Register />} />
         <Route path="/redefinir-senha" element={<ResetPassword />} />
 
-        {/* A central de dúvidas é pública e usa o cabeçalho/rodapé do site. */}
+        {/* Páginas públicas usam o cabeçalho/rodapé e permitem acesso sem sessão. */}
         <Route element={<AppLayout />}>
           <Route path="/duvidas" element={<Faq />} />
+          <Route path="/privacidade" element={<PrivacyPolicy />} />
+          <Route path="/termos-de-uso" element={<TermsOfUse />} />
+          <Route path="animais/:id" element={<PetDetails />} />
         </Route>
 
         {/* Páginas que exigem estar logado. Para tornar alguma pública, mova a <Route> para fora deste grupo. */}
@@ -43,7 +48,6 @@ function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Home />} />
             <Route path="categorias/:slug" element={<CategoryPetsPage />} />
-            <Route path="animais/:id" element={<PetDetails />} />
             <Route path="ongs" element={<Organizations />} />
             <Route path="responsavel/:id" element={<OwnerDetails />} />
             <Route path="cadastrar-animal" element={<CreatePet />} />

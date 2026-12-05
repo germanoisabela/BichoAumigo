@@ -11,7 +11,8 @@ export function Footer({ variant = 'full' }) {
           <span>© {CURRENT_YEAR} BichoAumigo</span>
           <nav aria-label="Links do rodapé">
             <Link to="/duvidas">Dúvidas frequentes</Link>
-            <span className="footer-coming-soon">Política de Privacidade · Em breve</span>
+            <Link to="/privacidade">Política de Privacidade</Link>
+            <Link to="/termos-de-uso">Termos de Uso</Link>
           </nav>
         </div>
       </footer>
@@ -114,10 +115,10 @@ export function Footer({ variant = 'full' }) {
                   <Link to="/configuracoes">Configurações</Link>
                 </li>
                 <li>
-                  <span className="footer-coming-soon">Política de Privacidade · Em breve</span>
+                  <Link to="/privacidade">Política de Privacidade</Link>
                 </li>
                 <li>
-                  <span className="footer-coming-soon">Termos de Uso · Em breve</span>
+                  <Link to="/termos-de-uso">Termos de Uso</Link>
                 </li>
               </ul>
             </div>

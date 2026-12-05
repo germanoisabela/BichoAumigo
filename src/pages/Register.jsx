@@ -276,7 +276,17 @@ export function Register() {
 
           <label className="terms-check">
             <input type="checkbox" name="terms" required />
-            <span>Li e concordo com os termos de uso e a política de privacidade.</span>
+            <span>
+              Li e concordo com os{' '}
+              <Link to="/termos-de-uso" target="_blank" rel="noreferrer">
+                Termos de Uso
+              </Link>{' '}
+              e estou ciente da{' '}
+              <Link to="/privacidade" target="_blank" rel="noreferrer">
+                Política de Privacidade
+              </Link>
+              .
+            </span>
           </label>
 
           <button className="auth-submit" type="submit" disabled={submitting || Boolean(success)}>

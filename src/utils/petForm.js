@@ -32,6 +32,9 @@ export const EMPTY_PET_FORM = {
   neighborhood: '',
   city: '',
   state: '',
+  sponsorshipEnabled: false,
+  pixKey: '',
+  needs: [],
 };
 
 export function breedSuggestions(species) {
@@ -96,10 +99,7 @@ export function validatePetForm(values, photos) {
     errors.description = `Use no máximo ${MAX_DESCRIPTION_LENGTH} caracteres.`;
   }
 
-  if (
-    !Array.isArray(values.health) ||
-    values.health.some((item) => !HEALTH_VALUES.has(item))
-  ) {
+  if (!Array.isArray(values.health) || values.health.some((item) => !HEALTH_VALUES.has(item))) {
     errors.health = 'Selecione apenas os cuidados da lista.';
   }
 

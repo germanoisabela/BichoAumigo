@@ -281,14 +281,14 @@ export function SettingsPage() {
             <Link className="settings-link-row" to="/duvidas">
               Central de Ajuda e Dúvidas Frequentes <span aria-hidden="true">→</span>
             </Link>
-            <div className="settings-document-row">
-              <span>Políticas do BichoAumigo</span>
-              <span className="settings-coming-soon">Em preparação</span>
-            </div>
-            <div className="settings-document-row">
+            <Link className="settings-document-row" to="/privacidade">
+              <span>Política de Privacidade</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="settings-document-row" to="/termos-de-uso">
               <span>Termos de Uso</span>
-              <span className="settings-coming-soon">Em preparação</span>
-            </div>
+              <span aria-hidden="true">→</span>
+            </Link>
             <div className="settings-about">
               <strong>Sobre o projeto</strong>
               <p>
