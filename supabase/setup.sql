@@ -140,6 +140,18 @@ CREATE INDEX IF NOT EXISTS idx_registros_contato_pet
 CREATE INDEX IF NOT EXISTS idx_registros_contato_usuario
   ON public.registros_contato(id_usuario_interessado);
 
+CREATE TABLE IF NOT EXISTS public.solicitacoes_exclusao_conta (
+  id_solicitacao BIGSERIAL PRIMARY KEY,
+  auth_user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'reviewed', 'completed')),
+  data_solicitacao TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_solicitacoes_exclusao_pendentes
+  ON public.solicitacoes_exclusao_conta(auth_user_id)
+  WHERE status = 'pending';
+
 -- Senhas são gerenciadas pelo Supabase Auth. A coluna antiga é removida
 -- para não guardar credenciais fora do Auth.
 ALTER TABLE public.usuarios DROP COLUMN IF EXISTS senha;
@@ -376,6 +388,200 @@ $$;
 REVOKE ALL ON FUNCTION public.usuario_e_dono(BIGINT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.usuario_e_dono(BIGINT) TO authenticated;
 
+CREATE OR REPLACE FUNCTION public.save_own_profile(
+  p_id_usuario BIGINT,
+  p_nome TEXT,
+  p_sobrenome TEXT,
+  p_telefone TEXT,
+  p_biografia TEXT,
+  p_has_address BOOLEAN,
+  p_cep TEXT,
+  p_logradouro TEXT,
+  p_bairro TEXT,
+  p_cidade TEXT,
+  p_estado TEXT,
+  p_numero TEXT,
+  p_complemento TEXT
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_tipo_conta TEXT;
+  v_id_endereco BIGINT;
+  v_endereco_anterior BIGINT;
+  v_endereco_compartilhado BOOLEAN := FALSE;
+  v_telefone TEXT;
+BEGIN
+  IF NOT public.usuario_e_dono(p_id_usuario) THEN
+    RAISE EXCEPTION 'Usuário não autorizado para editar este perfil.'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NULLIF(BTRIM(p_nome), '') IS NULL OR LENGTH(BTRIM(p_nome)) < 2 THEN
+    RAISE EXCEPTION 'Informe um nome com pelo menos 2 caracteres.'
+      USING ERRCODE = '22023';
+  END IF;
+
+  v_telefone := REGEXP_REPLACE(COALESCE(p_telefone, ''), '[^0-9]', '', 'g');
+  IF LENGTH(v_telefone) NOT IN (10, 11) THEN
+    RAISE EXCEPTION 'Informe um telefone com DDD válido.'
+      USING ERRCODE = '22023';
+  END IF;
+
+  IF LENGTH(COALESCE(p_biografia, '')) > 1000 THEN
+    RAISE EXCEPTION 'A biografia deve ter no máximo 1000 caracteres.'
+      USING ERRCODE = '22023';
+  END IF;
+
+  SELECT u.tipo_conta
+    INTO v_tipo_conta
+    FROM public.usuarios u
+   WHERE u.id_usuario = p_id_usuario
+     AND u.auth_user_id = (SELECT auth.uid())
+   FOR UPDATE;
+
+  IF v_tipo_conta IS NULL THEN
+    RAISE EXCEPTION 'Perfil não encontrado.'
+      USING ERRCODE = 'P0002';
+  END IF;
+
+  UPDATE public.usuarios
+     SET telefone = v_telefone,
+         biografia = NULLIF(BTRIM(COALESCE(p_biografia, '')), '')
+   WHERE id_usuario = p_id_usuario;
+
+  IF v_tipo_conta = 'JURIDICA' THEN
+    INSERT INTO public.usuarios_pj (id_usuario, razao_social, nome_fantasia)
+    VALUES (p_id_usuario, LEFT(BTRIM(p_nome), 150), NULLIF(LEFT(BTRIM(p_nome), 150), ''))
+    ON CONFLICT (id_usuario) DO UPDATE
+      SET nome_fantasia = EXCLUDED.nome_fantasia;
+  ELSE
+    INSERT INTO public.usuarios_pf (id_usuario, nome, sobrenome)
+    VALUES (
+      p_id_usuario,
+      LEFT(BTRIM(p_nome), 100),
+      LEFT(BTRIM(COALESCE(p_sobrenome, '')), 100)
+    )
+    ON CONFLICT (id_usuario) DO UPDATE
+      SET nome = EXCLUDED.nome,
+          sobrenome = EXCLUDED.sobrenome;
+  END IF;
+
+  IF COALESCE(p_has_address, FALSE) THEN
+    IF COALESCE(p_cep, '') !~ '^[0-9]{8}$'
+       OR NULLIF(BTRIM(COALESCE(p_logradouro, '')), '') IS NULL
+       OR NULLIF(BTRIM(COALESCE(p_bairro, '')), '') IS NULL
+       OR NULLIF(BTRIM(COALESCE(p_cidade, '')), '') IS NULL
+       OR COALESCE(BTRIM(p_estado), '') !~ '^[A-Z]{2}$' THEN
+      RAISE EXCEPTION 'Preencha um endereço válido antes de salvar.'
+        USING ERRCODE = '22023';
+    END IF;
+
+    SELECT ue.id_endereco
+      INTO v_id_endereco
+      FROM public.usuario_enderecos ue
+     WHERE ue.id_usuario = p_id_usuario
+     ORDER BY ue.e_principal DESC, ue.id_endereco
+     LIMIT 1
+     FOR UPDATE;
+
+    v_endereco_anterior := v_id_endereco;
+
+    IF v_id_endereco IS NOT NULL THEN
+      SELECT EXISTS (
+        SELECT 1
+          FROM public.usuario_enderecos ue
+         WHERE ue.id_endereco = v_id_endereco
+           AND ue.id_usuario <> p_id_usuario
+      )
+        INTO v_endereco_compartilhado;
+    END IF;
+
+    IF v_id_endereco IS NULL OR v_endereco_compartilhado THEN
+      INSERT INTO public.enderecos (cep, logradouro, bairro, cidade, estado)
+      VALUES (
+        p_cep,
+        LEFT(BTRIM(p_logradouro), 150),
+        LEFT(BTRIM(p_bairro), 100),
+        LEFT(BTRIM(p_cidade), 100),
+        UPPER(BTRIM(p_estado))
+      )
+      RETURNING id_endereco INTO v_id_endereco;
+
+      IF v_endereco_compartilhado THEN
+        UPDATE public.usuario_enderecos
+           SET id_endereco = v_id_endereco
+         WHERE id_usuario = p_id_usuario
+           AND id_endereco = v_endereco_anterior;
+      END IF;
+    ELSE
+      UPDATE public.enderecos
+         SET cep = p_cep,
+             logradouro = LEFT(BTRIM(p_logradouro), 150),
+             bairro = LEFT(BTRIM(p_bairro), 100),
+             cidade = LEFT(BTRIM(p_cidade), 100),
+             estado = UPPER(BTRIM(p_estado))
+       WHERE id_endereco = v_id_endereco;
+    END IF;
+
+    UPDATE public.usuario_enderecos
+       SET e_principal = FALSE
+     WHERE id_usuario = p_id_usuario;
+
+    INSERT INTO public.usuario_enderecos (
+      id_usuario, id_endereco, numero, complemento, e_principal
+    )
+    VALUES (
+      p_id_usuario,
+      v_id_endereco,
+      NULLIF(LEFT(BTRIM(COALESCE(p_numero, '')), 20), ''),
+      NULLIF(LEFT(BTRIM(COALESCE(p_complemento, '')), 100), ''),
+      TRUE
+    )
+    ON CONFLICT (id_usuario, id_endereco) DO UPDATE
+      SET numero = EXCLUDED.numero,
+          complemento = EXCLUDED.complemento,
+          e_principal = TRUE;
+  ELSE
+    DELETE FROM public.usuario_enderecos
+     WHERE id_usuario = p_id_usuario;
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.save_own_profile(
+  BIGINT, TEXT, TEXT, TEXT, TEXT, BOOLEAN, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT
+) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.save_own_profile(
+  BIGINT, TEXT, TEXT, TEXT, TEXT, BOOLEAN, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT
+) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.request_account_deletion()
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_auth_user_id UUID := auth.uid();
+BEGIN
+  IF v_auth_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+
+  INSERT INTO public.solicitacoes_exclusao_conta (auth_user_id)
+  VALUES (v_auth_user_id)
+  ON CONFLICT (auth_user_id) WHERE status = 'pending'
+  DO UPDATE SET data_solicitacao = EXCLUDED.data_solicitacao;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.request_account_deletion() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.request_account_deletion() TO authenticated;
+
 -- Cria automaticamente a linha em public.usuarios quando alguém se cadastra
 -- pelo Supabase Auth, vinculando pelo auth_user_id. Os dados opcionais vêm de
 -- signUp({ options: { data: { tipo_conta, documento, telefone, nome,
@@ -497,6 +703,7 @@ ALTER TABLE public.pets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fotos_pet ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.favoritos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.registros_contato ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.solicitacoes_exclusao_conta ENABLE ROW LEVEL SECURITY;
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 
@@ -512,8 +719,12 @@ REVOKE ALL ON TABLE
   public.pets,
   public.fotos_pet,
   public.favoritos,
-  public.registros_contato
+  public.registros_contato,
+  public.solicitacoes_exclusao_conta
 FROM anon, authenticated;
+
+REVOKE ALL ON SEQUENCE public.solicitacoes_exclusao_conta_id_solicitacao_seq
+FROM PUBLIC, anon, authenticated;
 
 REVOKE ALL ON public.pets_publicos FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.pets_publicos TO anon, authenticated;
@@ -595,6 +806,8 @@ GRANT SELECT, INSERT, UPDATE ON public.usuarios_pj TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.fotos_usuario TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.fotos_usuario_id_foto_seq TO authenticated;
 
+GRANT SELECT ON public.enderecos, public.usuario_enderecos TO authenticated;
+
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.favoritos TO authenticated;
 
 GRANT SELECT, INSERT ON public.registros_contato TO authenticated;
@@ -614,6 +827,27 @@ CREATE POLICY usuarios_self_update
   TO authenticated
   USING (auth_user_id = (SELECT auth.uid()))
   WITH CHECK (auth_user_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS usuario_enderecos_self_select ON public.usuario_enderecos;
+CREATE POLICY usuario_enderecos_self_select
+  ON public.usuario_enderecos
+  FOR SELECT
+  TO authenticated
+  USING (public.usuario_e_dono(id_usuario));
+
+DROP POLICY IF EXISTS enderecos_self_select ON public.enderecos;
+CREATE POLICY enderecos_self_select
+  ON public.enderecos
+  FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.usuario_enderecos ue
+      WHERE ue.id_endereco = enderecos.id_endereco
+        AND public.usuario_e_dono(ue.id_usuario)
+    )
+  );
 
 DROP POLICY IF EXISTS usuarios_pf_self_manage ON public.usuarios_pf;
 CREATE POLICY usuarios_pf_self_manage
@@ -730,6 +964,58 @@ BEGIN
           bucket_id = 'pets'
           AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
         )
+    $policy$;
+
+    INSERT INTO storage.buckets (id, name, public)
+    VALUES ('avatars', 'avatars', TRUE)
+    ON CONFLICT (id) DO UPDATE SET public = EXCLUDED.public;
+
+    EXECUTE 'DROP POLICY IF EXISTS avatars_public_read ON storage.objects';
+    EXECUTE $policy$
+        CREATE POLICY avatars_public_read
+          ON storage.objects
+          FOR SELECT
+          USING (bucket_id = 'avatars')
+    $policy$;
+
+    EXECUTE 'DROP POLICY IF EXISTS avatars_owner_insert ON storage.objects';
+    EXECUTE $policy$
+        CREATE POLICY avatars_owner_insert
+          ON storage.objects
+          FOR INSERT
+          TO authenticated
+          WITH CHECK (
+            bucket_id = 'avatars'
+            AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+          )
+    $policy$;
+
+    EXECUTE 'DROP POLICY IF EXISTS avatars_owner_update ON storage.objects';
+    EXECUTE $policy$
+        CREATE POLICY avatars_owner_update
+          ON storage.objects
+          FOR UPDATE
+          TO authenticated
+          USING (
+            bucket_id = 'avatars'
+            AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+          )
+          WITH CHECK (
+            bucket_id = 'avatars'
+            AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+          )
+    $policy$;
+
+    EXECUTE 'DROP POLICY IF EXISTS avatars_owner_delete ON storage.objects';
+    EXECUTE $policy$
+        CREATE POLICY avatars_owner_delete
+          ON storage.objects
+          FOR DELETE
+          TO authenticated
+          USING (
+            bucket_id = 'avatars'
+            AND (storage.foldername(name))[1] = (SELECT auth.uid())::TEXT
+          )
     $policy$;
   END IF;
 END

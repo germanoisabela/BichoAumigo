@@ -13,7 +13,7 @@ O login/cadastro, os perfis e o catálogo usam o Supabase. O cadastro de animais
 o Storage; a área `/meus-animais` permite atualizar anúncios, status e remover pets. Para exibir o
 catálogo, execute o script de configuração e carregue as espécies e os animais reais.
 Favoritos ficam salvos no navegador por usuário; a tabela `favoritos` ainda não é usada pela
-interface. A edição dos dados do perfil continua pendente.
+interface.
 
 ## Tecnologias
 
@@ -38,11 +38,19 @@ npm run dev        # abre o site em modo de desenvolvimento (endereço mostrado 
 2. No Supabase, abra **SQL Editor**, execute [`supabase/setup.sql`](./supabase/setup.sql) e
    importe os registros reais de usuários, espécies, raças, pets e fotos. O script cria tabelas
    que estiverem faltando, ativa RLS, cria as views públicas e instala o trigger de cadastro.
-3. Em **Authentication → URL Configuration**, adicione a URL do site (por exemplo,
-   `http://localhost:5173/**`) às **Redirect URLs**. Isso é necessário para confirmação de e-mail
-   e recuperação de senha.
+   Execute-o novamente após atualizações para aplicar as políticas de endereço, a função de edição
+   do perfil, o bucket público de avatares e a função segura de solicitação de exclusão de conta.
+3. Em **Authentication → URL Configuration**, configure a **Site URL** com a URL principal do
+   ambiente publicado. Para desenvolvimento local, permita também `http://localhost:5173/**` e
+   `http://127.0.0.1:5173/**` em **Redirect URLs**. Inclua nessa lista o domínio publicado. A
+   aplicação envia o redirect explicitamente: cadastro e login Google retornam para
+   `/auth/callback`, e recuperação de senha para `/redefinir-senha`. A **Site URL** é o fallback
+   do Supabase quando não há um redirect explícito; durante testes locais com esse fallback, use o
+   endereço local e restaure a URL publicada ao concluir.
 4. Em **Authentication → Providers → Email**, escolha se a confirmação de e-mail fica ativa. Se
-   ficar, a conta só poderá entrar depois de clicar no link enviado.
+   ficar, a conta só poderá entrar depois de clicar no link enviado. Em **Authentication → Email
+   Templates → Confirm signup**, mantenha o link de confirmação como `{{ .ConfirmationURL }}` para
+   que o Supabase valide o token e redirecione para a URL configurada pela aplicação.
 5. Para habilitar o login com Google, configure o provedor em **Authentication → Providers →
    Google** no Supabase. Cadastre o OAuth Client ID e o Client Secret do Google no painel do
    Supabase e confira se a URL do site está nas **Redirect URLs**. Não exponha o Client Secret no
@@ -58,10 +66,21 @@ As políticas de escrita de pets exigem que o usuário esteja autenticado pelo S
 ### Autenticação
 
 - `/cadastro` usa `supabase.auth.signUp` e envia nome, documento, telefone, data de nascimento e
-  gênero nos metadados. O trigger `on_auth_user_created` cria a linha em `usuarios` e o registro
-  em `usuarios_pf`/`usuarios_pj`.
-- `/entrar` usa `supabase.auth.signInWithPassword`; a sessão é restaurada automaticamente ao
-  recarregar a página.
+  gênero nos metadados. O link de confirmação retorna a `/auth/callback`, que conclui a troca PKCE
+  ou restaura a sessão do hash e encaminha a pessoa para `/` (Home). O trigger
+  `on_auth_user_created` cria a linha em `usuarios` e o registro em `usuarios_pf`/`usuarios_pj`.
+- `/entrar` usa `supabase.auth.signInWithPassword`; sessões confirmadas em outra aba também são
+  observadas pelo listener global `onAuthStateChange`.
+- `/perfil` edita os dados do usuário autenticado em `usuarios`, `usuarios_pf`/`usuarios_pj` e
+  `usuario_enderecos`, e envia a foto ao bucket `avatars`. `/configuracoes` reúne alterações de
+  e-mail/senha, encerramento de sessões, acessibilidade e solicitação de exclusão.
+  CPF/CNPJ permanece somente leitura. Endereço é preenchido pelo ViaCEP quando um CEP válido é
+  digitado.
+- Preferências de notificações e privacidade são salvas apenas no navegador e ainda não controlam
+  envios de avisos nem a exibição pública no servidor. Para registrar pedidos de exclusão, execute
+  novamente `supabase/setup.sql` no SQL Editor do Supabase.
+- Para testes locais, confirme que as **Redirect URLs** no Supabase correspondem ao host usado no
+  navegador (`localhost` ou `127.0.0.1`) e permitem o caminho `/auth/callback`.
 - `/perfil` lê a linha do usuário logado em `usuarios` (o RLS só permite a própria linha).
 - `/redefinir-senha` recebe o link de recuperação e atualiza a senha com
   `supabase.auth.updateUser`.
@@ -87,7 +106,7 @@ src/
 │   ├── auth/         Componentes de autenticação
 │   ├── common/       Estados e componentes compartilhados
 │   ├── favorites/    Componentes de favoritos
-│   ├── layout/       Cabeçalho e estrutura geral
+│   ├── layout/       Cabeçalho, rodapé e estrutura geral
 │   ├── owners/       Perfis de responsáveis e ONGs
 │   ├── pets/         Cards, formulários e perfis de animais
 │   └── routing/      Proteção e controle de rotas
@@ -112,7 +131,9 @@ As cores e fontes ficam em `src/styles/variables.css`.
 | `/entrar`           | Login                       | não         |
 | `/cadastro`         | Criar conta                 | não         |
 | `/redefinir-senha`  | Criar nova senha            | não         |
+| `/duvidas`          | Dúvidas Frequentes (FAQ)    | não         |
 | `/`                 | Home (busca de animais)     | sim         |
+| `/categorias/:slug` | Animais por categoria       | sim         |
 | `/animais/:id`      | Perfil de um animal         | sim         |
 | `/ongs`             | ONGs e instituições         | sim         |
 | `/responsavel/:id`  | Perfil de pessoa ou ONG     | sim         |
@@ -120,6 +141,7 @@ As cores e fontes ficam em `src/styles/variables.css`.
 | `/meus-animais`     | Gerenciar animais           | sim         |
 | `/favoritos`        | Favoritos                   | sim         |
 | `/perfil`           | Meu perfil                  | sim         |
+| `/configuracoes`    | Configurações               | sim         |
 | qualquer outro      | Página não encontrada (404) | não         |
 
 ## Como trabalhamos em grupo (Git)

@@ -15,7 +15,12 @@ export function PetCard({ pet }) {
       >
         <div className="pet-photo-wrap">
           {pet.image ? (
-            <img className="pet-photo" src={pet.image} alt={pet.name} loading="lazy" />
+            <img
+              className="pet-photo"
+              src={pet.image}
+              alt={pet.illustrativeImage ? `${pet.name}, imagem ilustrativa` : pet.name}
+              loading="lazy"
+            />
           ) : (
             <div
               className="pet-photo pet-photo-placeholder"
@@ -25,6 +30,9 @@ export function PetCard({ pet }) {
               Foto não disponível
             </div>
           )}
+          {pet.illustrativeImage && (
+            <span className="pet-image-disclaimer">Imagem ilustrativa</span>
+          )}
           <span
             className={`pet-status${pet.status === 'Disponível' ? ' status-available' : ' status-other'}`}
           >
@@ -32,9 +40,15 @@ export function PetCard({ pet }) {
           </span>
         </div>
         <div className="pet-card-info">
-          <div>
+          <div className="pet-card-copy">
             <h3>{pet.name}</h3>
             <p>{pet.type}</p>
+            {(pet.age || pet.size) && (
+              <div className="pet-card-meta">
+                {pet.age && <span>{pet.age}</span>}
+                {pet.size && <span>{pet.size}</span>}
+              </div>
+            )}
           </div>
           <span className="pet-card-arrow" aria-hidden="true">
             →

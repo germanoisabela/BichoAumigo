@@ -21,7 +21,11 @@ export function FavoritePetCard({ pet, onRemove }) {
             <img
               className="favorite-card-photo"
               src={pet.image}
-              alt={`${pet.name}, ${pet.type.toLowerCase()} para adoção`}
+              alt={
+                pet.illustrativeImage
+                  ? `${pet.name}, imagem ilustrativa`
+                  : `${pet.name}, ${pet.type.toLowerCase()} para adoção`
+              }
               loading="lazy"
             />
           ) : (
@@ -34,6 +38,9 @@ export function FavoritePetCard({ pet, onRemove }) {
             </div>
           )}
 
+          {pet.illustrativeImage && (
+            <span className="favorite-card-image-disclaimer">Imagem ilustrativa</span>
+          )}
           <span className={`favorite-card-status${available ? '' : ' status-other'}`}>
             {pet.status}
           </span>

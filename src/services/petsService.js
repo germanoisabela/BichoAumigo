@@ -26,7 +26,7 @@ const PET_SIZE_TO_DB = { Pequeno: 'PEQUENO', Médio: 'MEDIO', Grande: 'GRANDE' }
 
 const PET_PHOTO_BUCKET = 'pets';
 
-function formatApproximateAge(value) {
+function ageInMonths(value) {
   if (!value) return null;
 
   const birthDate = new Date(`${String(value).slice(0, 10)}T00:00:00`);
@@ -36,6 +36,12 @@ function formatApproximateAge(value) {
   let months =
     (today.getFullYear() - birthDate.getFullYear()) * 12 + today.getMonth() - birthDate.getMonth();
   if (today.getDate() < birthDate.getDate()) months -= 1;
+  return Math.max(months, 0);
+}
+
+function formatApproximateAge(value) {
+  const months = ageInMonths(value);
+  if (months === null) return null;
   if (months < 1) return 'Menos de 1 mês';
   if (months < 12) {
     return `Aproximadamente ${months} ${months === 1 ? 'mês' : 'meses'}`;
@@ -70,8 +76,10 @@ export function mapPetRow(row) {
     type: row.nome_especie,
     status: PET_STATUSES[row.status_pet] ?? row.status_pet,
     image: row.imagem || gallery[0] || null,
+    illustrativeImage: row.nome.startsWith('DEMO 2026 -') && Boolean(row.imagem || gallery[0]),
     gallery,
     age: formatApproximateAge(row.data_nascimento_aproximada),
+    ageInMonths: ageInMonths(row.data_nascimento_aproximada),
     breed: row.nome_raca || 'Sem raça definida',
     size: PET_SIZES[row.porte] ?? row.porte,
     sex: row.sexo === 'FEMEA' ? 'Fêmea' : 'Macho',
@@ -106,6 +114,19 @@ export async function listPetsByOwner(ownerId) {
 
   if (error) throw error;
   return data.map(mapPetRow);
+}
+
+export async function countPetsByOwner(ownerId) {
+  const numericOwnerId = Number(ownerId);
+  if (!Number.isSafeInteger(numericOwnerId) || numericOwnerId <= 0) return 0;
+
+  const { count, error } = await supabase
+    .from('pets')
+    .select('id_pet', { count: 'exact', head: true })
+    .eq('id_usuario', numericOwnerId);
+
+  if (error) throw error;
+  return count ?? 0;
 }
 
 export async function getPetDetails(id) {

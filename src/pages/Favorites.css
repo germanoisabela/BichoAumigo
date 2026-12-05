@@ -359,6 +359,20 @@
   transition: transform 240ms ease;
 }
 
+.favorite-card-image-disclaimer {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(45, 42, 38, 0.82);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 .favorite-card:hover .favorite-card-photo {
   transform: scale(1.04);
 }

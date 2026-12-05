@@ -1,5 +1,7 @@
 .app-shell {
 	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
 	background:
 		radial-gradient(ellipse at 2% 54%, rgba(245, 204, 119, 0.1), transparent 30%),
 		var(--color-paper);
@@ -132,6 +134,16 @@
 	margin: 0 auto;
 	padding: 56px 0;
 	text-align: center;
+}
+
+.not-found-layout {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.not-found-layout .page-placeholder {
+	flex: 1;
 }
 
 .page-placeholder h1 {

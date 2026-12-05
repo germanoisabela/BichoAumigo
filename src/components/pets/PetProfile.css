@@ -77,6 +77,19 @@
 	font-size: 10px;
 }
 
+.profile-image-disclaimer {
+	position: absolute;
+	top: 18px;
+	left: 18px;
+	max-width: calc(100% - 36px);
+	padding: 6px 9px;
+	border-radius: 14px;
+	background: rgba(45, 42, 38, 0.82);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+}
+
 .profile-summary {
 	padding: 5px 0 0;
 }

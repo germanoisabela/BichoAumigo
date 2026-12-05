@@ -40,6 +40,75 @@ export function subscribeToAuthChanges(onChange) {
   return () => data.subscription.unsubscribe();
 }
 
+function clearAuthCallbackUrl() {
+  const callbackUrl = new URL(window.location.href);
+  ['code', 'error', 'error_code', 'error_description', 'error_uri'].forEach((key) => {
+    callbackUrl.searchParams.delete(key);
+  });
+  callbackUrl.hash = '';
+
+  window.history.replaceState(
+    window.history.state,
+    '',
+    `${callbackUrl.pathname}${callbackUrl.search}`,
+  );
+}
+
+let authCallbackPromise;
+
+export function completeAuthCallback() {
+  if (!authCallbackPromise) {
+    authCallbackPromise = processAuthCallback().finally(() => {
+      authCallbackPromise = null;
+    });
+  }
+
+  return authCallbackPromise;
+}
+
+async function processAuthCallback() {
+  const query = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) throw error;
+  if (data.session) {
+    clearAuthCallbackUrl();
+    return data.session;
+  }
+
+  const code = query.get('code');
+  if (code) {
+    const { data: codeData, error: codeError } = await supabase.auth.exchangeCodeForSession(code);
+    if (codeError) throw codeError;
+
+    clearAuthCallbackUrl();
+    return codeData.session;
+  }
+
+  const accessToken = hash.get('access_token');
+  const refreshToken = hash.get('refresh_token');
+  if (accessToken && refreshToken) {
+    const { data: tokenData, error: tokenError } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    });
+    if (tokenError) throw tokenError;
+
+    clearAuthCallbackUrl();
+    return tokenData.session;
+  }
+
+  const callbackError =
+    query.get('error_description') ||
+    query.get('error') ||
+    hash.get('error_description') ||
+    hash.get('error');
+  if (callbackError) throw new Error(callbackError);
+
+  return null;
+}
+
 export async function signIn({ email, password }) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
@@ -54,7 +123,7 @@ export async function signInWithGoogle() {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${window.location.origin}/entrar`,
+      redirectTo: `${window.location.origin}/auth/callback`,
     },
   });
 
@@ -82,7 +151,7 @@ export async function register({
     email,
     password,
     options: {
-      emailRedirectTo: `${window.location.origin}/entrar`,
+      emailRedirectTo: `${window.location.origin}/auth/callback`,
       data: {
         tipo_conta: isOrganization ? 'JURIDICA' : 'INDIVIDUAL',
         nome: name,
@@ -123,5 +192,20 @@ export async function requestPasswordReset(email) {
 
 export async function updatePassword(password) {
   const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+export async function requestEmailChange(email) {
+  const { error } = await supabase.auth.updateUser({ email });
+  if (error) throw error;
+}
+
+export async function signOutOtherSessions() {
+  const { error } = await supabase.auth.signOut({ scope: 'others' });
+  if (error) throw error;
+}
+
+export async function requestAccountDeletion() {
+  const { error } = await supabase.rpc('request_account_deletion');
   if (error) throw error;
 }

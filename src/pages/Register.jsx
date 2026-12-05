@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { AuthBrand, AuthTopbar } from '../components/auth/AuthHeader';
 import { Loading } from '../components/common/Loading';
+import { Footer } from '../components/layout/Footer';
 import { ACCOUNT_TYPES } from '../constants/accountTypes';
 import { useAuth } from '../hooks/useAuth';
 import { getAuthErrorMessage } from '../services/authService';
@@ -25,8 +26,9 @@ export function Register() {
       <div className="auth-page">
         <AuthTopbar />
         <main className="login-panel">
-          <Loading label="Verificando sua sessão..." />
+          <Loading label="Confirmando seu acesso..." />
         </main>
+        <Footer variant="compact" />
       </div>
     );
   }
@@ -293,6 +295,7 @@ export function Register() {
           primeiro acesso.
         </p>
       </main>
+      <Footer variant="compact" />
     </div>
   );
 }

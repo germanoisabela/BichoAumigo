@@ -1,5 +1,8 @@
-import { useState } from 'react';
-import { Link, useOutletContext } from 'react-router';
+import { useMemo, useState } from 'react';
+import { useOutletContext } from 'react-router';
+import { CategorySelector } from '../components/home/CategorySelector';
+import { HeroBannerCarousel } from '../components/home/HeroBannerCarousel';
+import { PetFinderFilterModal } from '../components/home/PetFinderFilterModal';
 import { EmptyState } from '../components/common/EmptyState';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Loading } from '../components/common/Loading';
@@ -17,23 +20,169 @@ const MAIN_CATEGORIES = CATEGORIES.filter(
   (item) => item.name !== ALL && item.name !== OTHER_CATEGORY,
 ).map((item) => item.name);
 
+const EMPTY_ADVANCED_FILTERS = {
+  size: '',
+  sex: '',
+  ageGroup: '',
+  care: [],
+  location: '',
+};
+const EMPTY_PETS = [];
+
+function normalizeSearch(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim();
+}
+
+function descriptionConfirmsCompatibility(description, compatibility) {
+  const topic =
+    compatibility === 'children'
+      ? /\bcriancas?\b/
+      : /\boutros?\s+(?:pets?|animais|caes|gatos|bichos)\b/;
+  const positive =
+    /\b(?:docil|sociavel|convive bem|se da bem|se relaciona bem|gosta de|adora|ama|carinhos[oa]|amigavel|bom|boa)\b/;
+  const negative = /\b(?:nao|nunca|evite|evitar|agressiv[oa]s?|incompat\w*|nao recomendad\w*)\b/;
+
+  return String(description ?? '')
+    .split(/[.!?\n]+/)
+    .map(normalizeSearch)
+    .some(
+      (sentence) => topic.test(sentence) && positive.test(sentence) && !negative.test(sentence),
+    );
+}
+
+function matchesAgeGroup(pet, ageGroup) {
+  if (!ageGroup) return true;
+  if (typeof pet.ageInMonths !== 'number') return false;
+  if (ageGroup === 'Filhote') return pet.ageInMonths < 12;
+  if (ageGroup === 'Adulto') return pet.ageInMonths >= 12 && pet.ageInMonths < 96;
+  return pet.ageInMonths >= 96;
+}
+
 export function Home() {
   // O texto da busca vem do AppLayout (compartilhado com o campo de busca do cabeçalho).
   const { search, setSearch } = useOutletContext();
   const [category, setCategory] = useState(ALL);
   const [status, setStatus] = useState(ALL);
+  const [advancedFilters, setAdvancedFilters] = useState(EMPTY_ADVANCED_FILTERS);
+  const [finderOpen, setFinderOpen] = useState(false);
   const { data, loading, error } = useAsyncData(listPets);
 
-  const pets = data ?? [];
+  const pets = data ?? EMPTY_PETS;
+  const searchTerm = normalizeSearch(search);
+  const locationTerm = normalizeSearch(advancedFilters.location);
 
-  const filteredPets = pets.filter((pet) => {
-    const matchesSearch = pet.name.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory =
-      category === ALL ||
-      (category === OTHER_CATEGORY ? !MAIN_CATEGORIES.includes(pet.type) : pet.type === category);
-    const matchesStatus = status === ALL || pet.status === status;
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
+  const filteredPets = useMemo(
+    () =>
+      pets.filter((pet) => {
+        const matchesSearch =
+          !searchTerm ||
+          [pet.name, pet.type, pet.location].some((value) =>
+            normalizeSearch(value).includes(searchTerm),
+          );
+        const matchesCategory =
+          category === ALL ||
+          (category === OTHER_CATEGORY
+            ? !MAIN_CATEGORIES.includes(pet.type)
+            : pet.type === category);
+        const matchesStatus = status === ALL || pet.status === status;
+        const matchesSize = !advancedFilters.size || pet.size === advancedFilters.size;
+        const matchesSex = !advancedFilters.sex || pet.sex === advancedFilters.sex;
+        const matchesAge = matchesAgeGroup(pet, advancedFilters.ageGroup);
+        const matchesLocation =
+          !locationTerm || normalizeSearch(pet.location).includes(locationTerm);
+        const matchesCare = advancedFilters.care.every((care) => {
+          if (care === 'Vacinado' || care === 'Castrado') return pet.health?.includes(care);
+          return descriptionConfirmsCompatibility(
+            pet.description,
+            care === 'Dócil com crianças' ? 'children' : 'otherPets',
+          );
+        });
+
+        return (
+          matchesSearch &&
+          matchesCategory &&
+          matchesStatus &&
+          matchesSize &&
+          matchesSex &&
+          matchesAge &&
+          matchesLocation &&
+          matchesCare
+        );
+      }),
+    [pets, searchTerm, locationTerm, category, status, advancedFilters],
+  );
+
+  const visibleSearch = String(search ?? '').trim();
+  const activeFilterChips = [
+    ...(visibleSearch ? [{ key: 'search', label: `Busca: ${visibleSearch}` }] : []),
+    ...(category !== ALL
+      ? [
+          {
+            key: 'category',
+            label: `Espécie: ${CATEGORIES.find((item) => item.name === category)?.label ?? category}`,
+          },
+        ]
+      : []),
+    ...(status !== ALL ? [{ key: 'status', label: `Status: ${status}` }] : []),
+    ...(advancedFilters.size ? [{ key: 'size', label: `Porte: ${advancedFilters.size}` }] : []),
+    ...(advancedFilters.sex ? [{ key: 'sex', label: `Sexo: ${advancedFilters.sex}` }] : []),
+    ...(advancedFilters.ageGroup
+      ? [{ key: 'ageGroup', label: `Idade: ${advancedFilters.ageGroup}` }]
+      : []),
+    ...(advancedFilters.location
+      ? [{ key: 'location', label: `Local: ${advancedFilters.location}` }]
+      : []),
+    ...advancedFilters.care.map((care) => ({ key: 'care', value: care, label: care })),
+  ];
+
+  function clearAllFilters() {
+    setSearch('');
+    setCategory(ALL);
+    setStatus(ALL);
+    setAdvancedFilters({ ...EMPTY_ADVANCED_FILTERS, care: [] });
+  }
+
+  function removeFilter(key, value) {
+    if (key === 'search') setSearch('');
+    if (key === 'category') setCategory(ALL);
+    if (key === 'status') setStatus(ALL);
+    if (key === 'care') {
+      setAdvancedFilters((current) => ({
+        ...current,
+        care: current.care.filter((item) => item !== value),
+      }));
+    }
+    if (['size', 'sex', 'ageGroup', 'location'].includes(key)) {
+      setAdvancedFilters((current) => ({ ...current, [key]: '' }));
+    }
+  }
+
+  function applyFinderFilters(filters) {
+    setCategory(filters.category);
+    setStatus(filters.status);
+    setAdvancedFilters({
+      size: filters.size,
+      sex: filters.sex,
+      ageGroup: filters.ageGroup,
+      care: filters.care,
+      location: filters.location.trim(),
+    });
+    setFinderOpen(false);
+
+    window.requestAnimationFrame(() => {
+      const reduceMotion =
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.dataset.reduceMotion === 'true';
+      document.getElementById('pets')?.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  }
 
   const impactStats = [
     { value: pets.length, label: 'pets na vitrine' },
@@ -47,37 +196,16 @@ export function Home() {
 
   return (
     <main className="home-content">
-      <section className="adoption-banner" aria-label="Encontre um amigo para adotar">
-        <div className="banner-copy">
-          <p className="banner-kicker">Um novo amigo está esperando</p>
-          <h1>
-            Não compre,
-            <br />
-            <span>adote!</span>
-          </h1>
-          <p>Encontre seu companheiro para a vida.</p>
-          <Link className="banner-link" to="/#pets">
-            Encontrar meu pet <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <img
-          className="banner-image"
-          src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1000&q=85"
-          alt="Cachorro esperando por uma família"
-        />
-        <span className="banner-paw" aria-hidden="true">
-          🐾
-        </span>
-      </section>
+      <HeroBannerCarousel onFindPet={() => setFinderOpen(true)} />
 
       <section className="pet-finder" aria-label="Encontre animais para adoção">
         <div className="filter-row">
           <label className="search-field">
-            <span className="visually-hidden">Buscar animal pelo nome</span>
+            <span className="visually-hidden">Buscar animal pelo nome, espécie ou localidade</span>
             <span aria-hidden="true">⌕</span>
             <input
               type="search"
-              placeholder="Qual pet você procura?"
+              placeholder="Nome, espécie ou cidade..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -102,26 +230,27 @@ export function Home() {
 
         <div className="category-section">
           <h2>Categorias</h2>
-          <div className="category-list" aria-label="Filtrar por categoria">
-            {CATEGORIES.map((item) => (
-              <button
-                className={`category-button${category === item.name ? ' is-selected' : ''}`}
-                key={item.name}
-                type="button"
-                aria-pressed={category === item.name}
-                onClick={() => setCategory(item.name)}
-              >
-                <span className="category-icon" aria-hidden="true">
-                  {item.icon}
-                </span>
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
+          <CategorySelector />
         </div>
       </section>
 
       <section className="pets-section" id="pets">
+        {activeFilterChips.length > 0 && (
+          <div className="active-filter-chips" aria-label="Filtros ativos">
+            <span className="active-filter-label">Filtros:</span>
+            {activeFilterChips.map((filter, index) => (
+              <button
+                className="active-filter-chip"
+                key={`${filter.key}-${filter.value ?? index}`}
+                type="button"
+                onClick={() => removeFilter(filter.key, filter.value)}
+                aria-label={`Remover filtro ${filter.label}`}
+              >
+                {filter.label} <span aria-hidden="true">×</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="pets-heading">
           <div>
             <p className="section-eyebrow">Adoção responsável</p>
@@ -233,6 +362,17 @@ export function Home() {
           ))}
         </div>
       </section>
+
+      {finderOpen && (
+        <PetFinderFilterModal
+          category={category}
+          status={status}
+          filters={advancedFilters}
+          onApply={applyFinderFilters}
+          onClear={clearAllFilters}
+          onClose={() => setFinderOpen(false)}
+        />
+      )}
     </main>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { AuthBrand, AuthTopbar } from '../components/auth/AuthHeader';
 import { Loading } from '../components/common/Loading';
+import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../hooks/useAuth';
 import { getAuthErrorMessage, updatePassword } from '../services/authService';
 import './Auth.css';
@@ -43,6 +44,7 @@ export function ResetPassword() {
         <main className="login-panel">
           <Loading label="Verificando o link..." />
         </main>
+        <Footer variant="compact" />
       </div>
     );
   }
@@ -63,6 +65,7 @@ export function ResetPassword() {
             Voltar para entrar
           </Link>
         </main>
+        <Footer variant="compact" />
       </div>
     );
   }
@@ -83,6 +86,7 @@ export function ResetPassword() {
             Ir para o início
           </Link>
         </main>
+        <Footer variant="compact" />
       </div>
     );
   }
@@ -150,6 +154,7 @@ export function ResetPassword() {
           </Link>
         </p>
       </main>
+      <Footer variant="compact" />
     </div>
   );
 }

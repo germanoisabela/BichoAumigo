@@ -34,6 +34,17 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const authUserId = session?.user?.id;
+  const refreshProfile = useCallback(async () => {
+    if (!authUserId) {
+      throw new Error('Não há uma sessão ativa para atualizar o perfil.');
+    }
+
+    const profile = await getProfileByAuthUserId(authUserId);
+    setCurrentUser(profile);
+    return profile;
+  }, [authUserId]);
+
   useEffect(() => {
     let active = true;
 
@@ -57,7 +68,8 @@ export function AuthProvider({ children }) {
 
     const unsubscribe = subscribeToAuthChanges((event, nextSession) => {
       // O callback do Supabase roda dentro do lock interno de autenticação.
-      // Adiar evita deadlock ao buscar o perfil usando o mesmo cliente.
+      // Adiar evita deadlock ao buscar o perfil usando o mesmo cliente. Os
+      // eventos de outras abas também atualizam a sessão e liberam as rotas.
       if (event === 'INITIAL_SESSION') return;
 
       setTimeout(() => {
@@ -124,8 +136,9 @@ export function AuthProvider({ children }) {
       signIn,
       register,
       signOut,
+      refreshProfile,
     }),
-    [currentUser, session, loading, signIn, register, signOut],
+    [currentUser, session, loading, signIn, register, signOut, refreshProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

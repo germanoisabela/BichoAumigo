@@ -27,10 +27,17 @@ export function PetProfile({ pet, onBack }) {
             <img
               className="profile-main-photo"
               src={currentPhoto}
-              alt={`${pet.name}, foto ${activePhoto + 1}`}
+              alt={
+                pet.illustrativeImage
+                  ? `${pet.name}, imagem ilustrativa ${activePhoto + 1}`
+                  : `${pet.name}, foto ${activePhoto + 1}`
+              }
             />
           ) : (
             <div className="profile-main-photo profile-photo-placeholder">Foto não disponível</div>
+          )}
+          {pet.illustrativeImage && (
+            <span className="profile-image-disclaimer">Imagem ilustrativa</span>
           )}
           <button
             className={`profile-heart${favorite ? ' is-favorite' : ''}`}
@@ -143,6 +150,11 @@ export function PetProfile({ pet, onBack }) {
             {photos.length} {photos.length === 1 ? 'foto' : 'fotos'}
           </span>
         </div>
+        {pet.illustrativeImage && (
+          <p className="gallery-demo-note">
+            As imagens são de banco de imagens e não representam este animal.
+          </p>
+        )}
         {photos.length > 0 ? (
           <div className="profile-photo-grid">
             {photos.map((photo, index) => (

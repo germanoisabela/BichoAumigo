@@ -8,14 +8,19 @@ export function ScrollManager() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    const reduceMotion =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.dataset.reduceMotion === 'true';
+    const behavior = reduceMotion ? 'auto' : 'smooth';
+
     if (hash) {
       const target = document.getElementById(decodeURIComponent(hash.slice(1)));
       if (target) {
-        target.scrollIntoView();
+        target.scrollIntoView({ behavior });
         return;
       }
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior });
   }, [pathname, hash]);
 
   return null;

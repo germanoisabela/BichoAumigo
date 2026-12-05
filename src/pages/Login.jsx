@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { AuthBrand, AuthTopbar } from '../components/auth/AuthHeader';
 import { GoogleAuthButton } from '../components/auth/GoogleAuthButton';
 import { Loading } from '../components/common/Loading';
+import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../hooks/useAuth';
 import {
   getAuthErrorMessage,
@@ -47,14 +48,15 @@ export function Login() {
       <div className="auth-page login-page">
         <AuthTopbar />
         <main className="login-panel">
-          <Loading label="Verificando sua sessão..." />
+          <Loading label="Confirmando seu acesso..." />
         </main>
+        <Footer variant="compact" />
       </div>
     );
   }
 
   if (isAuthenticated) {
-    return <Navigate to={location.state?.from ?? '/'} replace />;
+    return <Navigate to="/" replace />;
   }
 
   async function handleSubmit(event) {
@@ -210,6 +212,7 @@ export function Login() {
           Ao continuar, você concorda com os termos de uso e a política de privacidade.
         </p>
       </main>
+      <Footer variant="compact" />
     </div>
   );
 }

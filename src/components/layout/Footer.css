@@ -1,0 +1,237 @@
+.site-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  border-top: 1px solid #e0d8c8;
+  border-radius: 20px 20px 0 0;
+  background: #efeae1;
+  color: #2d2a26;
+}
+
+.footer-inner {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 34px 0 0;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr);
+  gap: 34px;
+  padding-bottom: 27px;
+}
+
+.footer-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #2d2a26;
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.footer-brand-link > span:first-child {
+  font-size: 25px;
+}
+
+.footer-brand-link > span:last-child span {
+  color: #b85a14;
+}
+
+.footer-brand > p {
+  max-width: 250px;
+  margin: 11px 0 14px;
+  color: #6e685f;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.footer-socials {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.footer-social-icon {
+  width: 31px;
+  height: 31px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #d8cdbb;
+  border-radius: 50%;
+  background: #f7f4ee;
+  color: #6e685f;
+}
+
+.footer-social-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.footer-social-icon > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.footer-social-coming-soon,
+.footer-coming-soon {
+  color: #766f64;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.footer-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.footer-link-column h2 {
+  margin: 1px 0 12px;
+  color: #2d2a26;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.footer-link-column ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-link-column a {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  color: #6e685f;
+  font-size: 10px;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.footer-link-column a:hover,
+.footer-navigation a:focus-visible,
+.footer-compact a:hover {
+  color: #b85a14;
+}
+
+.footer-link-column a:focus-visible,
+.footer-brand-link:focus-visible,
+.footer-compact a:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #b85a14;
+  outline-offset: 3px;
+}
+
+.footer-link-column .footer-coming-soon {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.footer-copyright {
+  padding: 15px 0 17px;
+  border-top: 1px solid #dfd7c8;
+  color: #6e685f;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.footer-compact {
+  border-radius: 0;
+}
+
+.footer-compact-inner {
+  width: min(1120px, calc(100% - 48px));
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 auto;
+  color: #6e685f;
+  font-size: 10px;
+}
+
+.footer-compact-inner > nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 17px;
+}
+
+.footer-compact a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  color: #51493f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .footer-main {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .footer-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .footer-inner,
+  .footer-compact-inner {
+    width: var(--content-width-mobile);
+  }
+
+  .footer-inner {
+    padding-top: 26px;
+  }
+
+  .footer-navigation {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .footer-link-column h2 {
+    margin-bottom: 7px;
+  }
+
+  .footer-link-column ul {
+    gap: 5px;
+  }
+
+  .footer-copyright {
+    padding: 13px 0 15px;
+    text-align: left;
+  }
+
+  .footer-compact-inner {
+    min-height: 64px;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 0;
+  }
+
+  .footer-compact-inner > nav {
+    justify-content: flex-start;
+    gap: 0 15px;
+  }
+}

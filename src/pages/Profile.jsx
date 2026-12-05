@@ -1,21 +1,23 @@
+import { Link } from 'react-router';
+import { AccountSidebar } from '../components/account/AccountSidebar';
+import { ProfilePersonalForm } from '../components/account/ProfilePersonalForm';
+import { ProfileQuickStats } from '../components/account/ProfileQuickStats';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { Loading } from '../components/common/Loading';
-import { OwnerProfile } from '../components/owners/OwnerProfile';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useAuth } from '../hooks/useAuth';
-import { useGoBack } from '../hooks/useGoBack';
-import { listPetsByOwner } from '../services/petsService';
+import { useFavorites } from '../hooks/useFavorites';
+import { countPetsByOwner } from '../services/petsService';
+import './Profile.css';
 
-// Perfil de quem está logado: rota /perfil.
-// Por enquanto mostra o mesmo perfil público; a edição dos dados vem numa etapa futura.
 export function Profile() {
-  const { currentUser, loading: authLoading } = useAuth();
-  const goBack = useGoBack('/');
+  const { currentUser, session, loading: authLoading, refreshProfile } = useAuth();
+  const { count: favoriteCount } = useFavorites();
   const {
-    data: pets,
+    data: petCount,
     loading: petsLoading,
-    error,
-  } = useAsyncData(listPetsByOwner, currentUser?.id);
+    error: petsError,
+  } = useAsyncData(countPetsByOwner, currentUser?.id);
 
   if (authLoading) return <Loading label="Carregando seu perfil..." />;
 
@@ -25,12 +27,34 @@ export function Profile() {
     );
   }
 
-  if (petsLoading) return <Loading label="Carregando seus animais..." />;
-  if (error) {
-    return (
-      <ErrorMessage message="Não foi possível carregar seus animais. Tente novamente em instantes." />
-    );
-  }
+  return (
+    <main className="profile-edit-page">
+      <Link className="profile-edit-back" to="/">
+        <span aria-hidden="true">←</span> Voltar ao início
+      </Link>
 
-  return <OwnerProfile owner={currentUser} pets={pets} onBack={goBack} />;
+      <header className="profile-edit-heading">
+        <p className="section-eyebrow">Minha conta</p>
+        <h1>Editar perfil</h1>
+        <p>Atualize suas informações de contato, apresentação e segurança da conta.</p>
+      </header>
+
+      <div className="profile-edit-layout">
+        <AccountSidebar active="profile" />
+        <div className="profile-edit-main">
+          <ProfilePersonalForm
+            profile={currentUser}
+            authUserId={session?.user?.id}
+            onProfileUpdated={refreshProfile}
+          />
+          <ProfileQuickStats
+            favoriteCount={favoriteCount}
+            petCount={petCount ?? 0}
+            petsLoading={petsLoading}
+            petsError={petsError}
+          />
+        </div>
+      </div>
+    </main>
+  );
 }

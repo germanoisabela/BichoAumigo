@@ -4,7 +4,10 @@ import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { ScrollManager } from './components/common/ScrollManager';
 import { CreatePet } from './pages/CreatePet';
 import { Favorites } from './pages/Favorites';
+import { Faq } from './pages/Faq';
+import { CategoryPetsPage } from './pages/CategoryPetsPage';
 import { Home } from './pages/Home';
+import { AuthCallback } from './pages/AuthCallback';
 import { Login } from './pages/Login';
 import { ManagedPets } from './pages/ManagedPets';
 import { NotFound } from './pages/NotFound';
@@ -14,6 +17,7 @@ import { PetDetails } from './pages/PetDetails';
 import { Profile } from './pages/Profile';
 import { Register } from './pages/Register';
 import { ResetPassword } from './pages/ResetPassword';
+import { SettingsPage } from './pages/SettingsPage';
 
 // Mapa de rotas do site (endereço → página).
 function App() {
@@ -21,15 +25,24 @@ function App() {
     <>
       <ScrollManager />
       <Routes>
-        {/* Páginas públicas, sem o cabeçalho do site */}
+        {/* Telas públicas de autenticação */}
+        <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/confirmar-email" element={<AuthCallback />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/entrar" element={<Login />} />
         <Route path="/cadastro" element={<Register />} />
         <Route path="/redefinir-senha" element={<ResetPassword />} />
+
+        {/* A central de dúvidas é pública e usa o cabeçalho/rodapé do site. */}
+        <Route element={<AppLayout />}>
+          <Route path="/duvidas" element={<Faq />} />
+        </Route>
 
         {/* Páginas que exigem estar logado. Para tornar alguma pública, mova a <Route> para fora deste grupo. */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<Home />} />
+            <Route path="categorias/:slug" element={<CategoryPetsPage />} />
             <Route path="animais/:id" element={<PetDetails />} />
             <Route path="ongs" element={<Organizations />} />
             <Route path="responsavel/:id" element={<OwnerDetails />} />
@@ -37,6 +50,7 @@ function App() {
             <Route path="meus-animais" element={<ManagedPets />} />
             <Route path="favoritos" element={<Favorites />} />
             <Route path="perfil" element={<Profile />} />
+            <Route path="configuracoes" element={<SettingsPage />} />
           </Route>
         </Route>
 
