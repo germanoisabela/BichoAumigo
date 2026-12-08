@@ -63,6 +63,45 @@ O catálogo ficará vazio até haver registros de pets relacionados a usuários,
 As políticas de escrita de pets exigem que o usuário esteja autenticado pelo Supabase e vinculado
 à coluna `usuarios.auth_user_id`.
 
+### Painel administrativo
+
+O painel `/admin` é separado do site: usa uma barra lateral própria, não carrega o cabeçalho/rodapé
+públicos e só pode ser acessado por contas com papel de administrador.
+
+1. Execute [`supabase/admin_panel.sql`](./supabase/admin_panel.sql) **depois** de
+   `supabase/setup.sql`. O script é idempotente e adiciona:
+   - a coluna `usuarios.role` (`usuario` ou `admin`), sincronizada com `perfil_acesso`;
+   - a função `public.is_admin()` e as políticas de RLS exclusivas para administradores;
+   - a verificação de ONGs/protetores (`status_verificacao`, `verificado_em`, `verificado_por`);
+   - a moderação de anúncios (`oculto`, `ocultado_em`, `ocultado_por`, `motivo_ocultacao`);
+   - RPCs `admin_set_verification`, `admin_set_user_role`, `admin_set_user_active` e
+     `admin_set_pet_hidden`, que validam o papel no banco antes de alterar dados.
+2. Promova a primeira conta. Troque o e-mail pelo endereço de login no Supabase Auth:
+
+   ```sql
+   UPDATE public.usuarios
+      SET role = 'admin'
+    WHERE email = 'seu-email@exemplo.com';
+   ```
+
+3. Saia e entre novamente (ou recarregue a página) para que o perfil seja relido. O item
+   **Painel Admin** aparece no cabeçalho e na barra lateral da conta apenas para administradores.
+4. Acesse `/admin`. As seções disponíveis são:
+   - **Visão geral**: indicadores de animais por status, ONGs/protetores, usuários,
+     apadrinhamentos e pendências de verificação;
+   - **ONGs e protetores**: busca, filtros, verificação, suspensão e atalho para o perfil público;
+   - **Animais**: filtros por status/espécie/responsável, detalhes, edição, troca de status e
+     ocultação de anúncios irregulares;
+   - **Usuários**: busca, tipo de conta, status, promoção/remoção de administrador e
+     ativação/desativação — sem permitir remover o próprio acesso;
+   - **Catálogo**: inclusão e edição de espécies e raças usadas nos formulários.
+
+A proteção do front-end (`AdminRoute`) é apenas a primeira barreira. As consultas e mutações são
+validadas novamente pelas políticas de RLS e pelas funções `SECURITY DEFINER` no Supabase. O script
+`admin_panel.sql` altera políticas e colunas; em produção, faça backup e teste a migração em staging
+antes de aplicá-la. O frontend atual lê as colunas `role`, `ativo` e `status_verificacao` do perfil,
+então execute o script antes de publicar esta versão.
+
 ### Apadrinhamento de pets
 
 1. Em banco novo/desenvolvimento, configure o schema conforme `supabase/setup.sql`. Em banco
@@ -136,30 +175,33 @@ Outros comandos:
 
 ```
 src/
-├── main.jsx          Inicializa React, roteador, contextos e estilos globais
-├── App.jsx           Mapa de rotas
-├── components/       Componentes agrupados por domínio
-│   ├── account/      Conta e navegação do responsável
-│   ├── auth/         Componentes de autenticação
-│   ├── common/       Estados e componentes compartilhados
-│   ├── favorites/    Componentes de favoritos
-│   ├── layout/       Cabeçalho, rodapé e estrutura geral
-│   ├── owners/       Perfis de responsáveis e ONGs
-│   ├── pets/         Cards, formulários e perfis de animais
-│   └── routing/      Proteção e controle de rotas
-├── pages/            Uma página por rota
-├── services/         Acesso aos dados e integração com Supabase
-├── context/          Estado compartilhado da aplicação
-├── hooks/            Hooks reutilizáveis
-├── utils/            Funções independentes da interface
-├── constants/        Categorias, status e opções fixas
-├── data/             Conteúdo estático usado pela interface
-├── styles/           Variáveis e estilos globais
-└── supabase.js       Cliente central do Supabase
+├── App.jsx              Mapa de rotas
+├── main.jsx             Inicialização do React, provedores e estilos globais
+├── features/            Código agrupado por funcionalidade
+│   ├── account/         Perfil e atividade da conta
+│   ├── admin/           Painel, serviços e regras administrativas
+│   ├── auth/            Login, cadastro e sessão
+│   ├── faq/             Dúvidas frequentes
+│   ├── favorites/       Favoritos
+│   ├── home/            Página inicial e busca de pets
+│   ├── legal/           Termos e política de privacidade
+│   ├── organizations/   ONGs, protetores e perfis públicos
+│   ├── pets/            Cadastro, catálogo e gerenciamento de animais
+│   └── settings/        Configurações da conta
+└── shared/              Componentes, estilos e utilitários compartilhados
+    ├── components/      Layout e componentes comuns
+    ├── constants/       Valores usados por mais de uma funcionalidade
+    ├── hooks/           Hooks compartilhados
+    ├── lib/supabase.js  Cliente central do Supabase
+    ├── pages/           Páginas compartilhadas, como não encontrado
+    ├── styles/          Base global, variáveis e estilos comuns
+    └── utils/           Utilitários compartilhados
 ```
 
-Cada componente com estilos próprios mantém o CSS junto ao JSX, dentro do grupo correspondente.
-As cores e fontes ficam em `src/styles/variables.css`.
+Cada funcionalidade mantém páginas, componentes, serviços e regras próximos dentro de
+`src/features/<funcionalidade>/`. O código reutilizado por mais de uma funcionalidade fica em
+`src/shared/`. Os estilos próprios continuam junto ao componente ou página; as cores e fontes
+globais ficam em `src/shared/styles/variables.css`.
 
 ### Rotas
 
@@ -181,6 +223,11 @@ As cores e fontes ficam em `src/styles/variables.css`.
 | `/favoritos`        | Favoritos                   | sim         |
 | `/perfil`           | Meu perfil                  | sim         |
 | `/configuracoes`    | Configurações               | sim         |
+| `/admin`            | Painel admin — visão geral  | sim (admin) |
+| `/admin/ongs`       | ONGs e protetores           | sim (admin) |
+| `/admin/pets`       | Moderação de animais        | sim (admin) |
+| `/admin/usuarios`   | Contas e permissões         | sim (admin) |
+| `/admin/catalogo`   | Espécies e raças            | sim (admin) |
 | qualquer outro      | Página não encontrada (404) | não         |
 
 ## Como trabalhamos em grupo (Git)

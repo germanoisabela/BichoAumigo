@@ -1181,3 +1181,11 @@ $$;
 --   AND NOT EXISTS (
 --     SELECT 1 FROM public.usuarios u2 WHERE u2.auth_user_id = a.id
 --   );
+
+-- ============================================================
+-- Painel administrativo
+-- ============================================================
+-- Para habilitar o painel /admin, execute também o arquivo
+-- supabase/admin_panel.sql. Ele adiciona o papel `admin`, a verificação
+-- de ONGs/protetores, a moderação de anúncios e as políticas de RLS
+-- exclusivas para administradores.

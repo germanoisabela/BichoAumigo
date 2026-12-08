@@ -1,25 +1,32 @@
 import { Route, Routes } from 'react-router';
-import { AppLayout } from './components/layout/AppLayout';
-import { ProtectedRoute } from './components/routing/ProtectedRoute';
-import { ScrollManager } from './components/common/ScrollManager';
-import { CreatePet } from './pages/CreatePet';
-import { Favorites } from './pages/Favorites';
-import { Faq } from './pages/Faq';
-import { CategoryPetsPage } from './pages/CategoryPetsPage';
-import { Home } from './pages/Home';
-import { AuthCallback } from './pages/AuthCallback';
-import { Login } from './pages/Login';
-import { ManagedPets } from './pages/ManagedPets';
-import { NotFound } from './pages/NotFound';
-import { Organizations } from './pages/Organizations';
-import { OwnerDetails } from './pages/OwnerDetails';
-import { PetDetails } from './pages/PetDetails';
-import { Profile } from './pages/Profile';
-import { PrivacyPolicy } from './pages/PrivacyPolicy';
-import { Register } from './pages/Register';
-import { ResetPassword } from './pages/ResetPassword';
-import { SettingsPage } from './pages/SettingsPage';
-import { TermsOfUse } from './pages/TermsOfUse';
+import { AdminLayout } from './features/admin/components/AdminLayout';
+import { AppLayout } from './shared/components/layout/AppLayout';
+import { AdminRoute } from './features/admin/routing/AdminRoute';
+import { ProtectedRoute } from './features/auth/routing/ProtectedRoute';
+import { ScrollManager } from './shared/components/common/ScrollManager';
+import { AdminCatalogPage } from './features/admin/pages/AdminCatalogPage';
+import { AdminDashboard } from './features/admin/pages/AdminDashboard';
+import { AdminOngsPage } from './features/admin/pages/AdminOngsPage';
+import { AdminPetsPage } from './features/admin/pages/AdminPetsPage';
+import { AdminUsersPage } from './features/admin/pages/AdminUsersPage';
+import { CreatePet } from './features/pets/pages/CreatePet';
+import { Favorites } from './features/favorites/pages/Favorites';
+import { Faq } from './features/faq/pages/Faq';
+import { CategoryPetsPage } from './features/pets/pages/CategoryPetsPage';
+import { Home } from './features/home/pages/Home';
+import { AuthCallback } from './features/auth/pages/AuthCallback';
+import { Login } from './features/auth/pages/Login';
+import { ManagedPets } from './features/pets/pages/ManagedPets';
+import { NotFound } from './shared/pages/NotFound';
+import { Organizations } from './features/organizations/pages/Organizations';
+import { OwnerDetails } from './features/organizations/pages/OwnerDetails';
+import { PetDetails } from './features/pets/pages/PetDetails';
+import { Profile } from './features/account/pages/Profile';
+import { PrivacyPolicy } from './features/legal/pages/PrivacyPolicy';
+import { Register } from './features/auth/pages/Register';
+import { ResetPassword } from './features/auth/pages/ResetPassword';
+import { SettingsPage } from './features/settings/pages/SettingsPage';
+import { TermsOfUse } from './features/legal/pages/TermsOfUse';
 
 // Mapa de rotas do site (endereço → página).
 function App() {
@@ -55,6 +62,17 @@ function App() {
             <Route path="favoritos" element={<Favorites />} />
             <Route path="perfil" element={<Profile />} />
             <Route path="configuracoes" element={<SettingsPage />} />
+          </Route>
+        </Route>
+
+        {/* Painel administrativo: exige sessão + papel de administrador. */}
+        <Route element={<AdminRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/ongs" element={<AdminOngsPage />} />
+            <Route path="/admin/pets" element={<AdminPetsPage />} />
+            <Route path="/admin/usuarios" element={<AdminUsersPage />} />
+            <Route path="/admin/catalogo" element={<AdminCatalogPage />} />
           </Route>
         </Route>
 

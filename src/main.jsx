@@ -4,14 +4,14 @@ import { BrowserRouter } from 'react-router';
 
 // Estilos globais. A ordem importa: variáveis primeiro, depois a base e os estilos compartilhados.
 // Os estilos de cada componente/página são importados dentro do próprio componente.
-import './styles/variables.css';
-import './index.css';
-import './styles/common.css';
-import './styles/contact.css';
+import './shared/styles/variables.css';
+import './shared/styles/index.css';
+import './shared/styles/common.css';
+import './shared/styles/contact.css';
 
 import App from './App.jsx';
-import { AuthProvider } from './context/AuthProvider.jsx';
-import { FavoritesProvider } from './context/FavoritesProvider.jsx';
+import { AuthProvider } from './features/auth/context/AuthProvider.jsx';
+import { FavoritesProvider } from './features/favorites/context/FavoritesProvider.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
