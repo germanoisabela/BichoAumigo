@@ -1,0 +1,69 @@
+.pet-form-section {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #f9f6ef;
+  box-shadow: 0 12px 30px rgba(48, 41, 31, 0.055);
+}
+
+.pet-form-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: linear-gradient(180deg, #fffbf2, #f9f6ef);
+}
+
+.pet-form-step {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8c77d;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: #75430f;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.pet-form-section-heading .section-eyebrow {
+  margin-bottom: 2px;
+  font-size: 8px;
+}
+
+.pet-form-section-heading h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.pet-form-section-heading div > p:not(.section-eyebrow) {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.pet-form-section-body {
+  padding: 18px 20px 20px;
+}
+
+@media (max-width: 700px) {
+  .pet-form-section-heading {
+    padding: 15px 15px 13px;
+  }
+
+  .pet-form-section-heading h2 {
+    font-size: 17px;
+  }
+
+  .pet-form-section-body {
+    padding: 15px;
+  }
+}

@@ -1,0 +1,116 @@
+.sponsorship-activity-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e5dec9;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(48, 41, 31, 0.045);
+}
+
+.sponsorship-activity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.sponsorship-activity-heading h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.sponsorship-activity-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff3d9;
+  color: #b95d20;
+}
+
+.sponsorship-activity-message,
+.sponsorship-activity-error,
+.sponsorship-activity-privacy {
+  margin: 0;
+  color: #6e685f;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sponsorship-activity-error {
+  color: #a2382d;
+}
+
+.sponsorship-activity-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sponsorship-activity-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid #eee5d4;
+  border-radius: 9px;
+  background: #fffdf9;
+}
+
+.sponsorship-activity-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.sponsorship-activity-copy a {
+  overflow: hidden;
+  color: #75430f;
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sponsorship-activity-copy small {
+  color: #6e685f;
+  font-size: 10px;
+}
+
+.sponsorship-activity-status {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #fff1d2;
+  color: #75430f;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.sponsorship-activity-status.status-confirmado {
+  background: #e4f0e9;
+  color: #316a61;
+}
+
+.sponsorship-activity-privacy {
+  margin-top: 11px;
+  font-size: 9px;
+}
+
+@media (max-width: 500px) {
+  .sponsorship-activity-card {
+    padding: 17px;
+  }
+
+  .sponsorship-activity-list li {
+    align-items: flex-start;
+  }
+}

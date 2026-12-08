@@ -1,0 +1,292 @@
+.sponsorship-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: rgba(37, 31, 24, 0.62);
+}
+
+.sponsorship-modal {
+  position: relative;
+  width: min(100%, 540px);
+  max-height: min(90vh, 850px);
+  overflow-y: auto;
+  padding: 27px;
+  border: 1px solid #e5dec9;
+  border-radius: 17px;
+  background: #fffdf7;
+  box-shadow: 0 24px 70px rgba(34, 27, 18, 0.28);
+}
+
+.sponsorship-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3efe8;
+  color: #51493f;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.sponsorship-modal > .section-eyebrow {
+  margin: 0 40px 4px 0;
+}
+
+.sponsorship-modal h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.sponsorship-modal-intro {
+  margin: 8px 0 17px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.sponsorship-type-options,
+.sponsorship-amount-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sponsorship-type-options button,
+.sponsorship-amount-buttons button {
+  padding: 9px 11px;
+  border: 1px solid #e5dec9;
+  border-radius: 9px;
+  background: #f7f3eb;
+  color: #51493f;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sponsorship-type-options button.is-selected,
+.sponsorship-amount-buttons button.is-selected {
+  border-color: #b95d20;
+  background: #fff1d2;
+  color: #75430f;
+}
+
+.sponsorship-modal form {
+  display: grid;
+  gap: 14px;
+  margin-top: 17px;
+}
+
+.sponsorship-amount-options,
+.sponsorship-need-options {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e5dec9;
+  border-radius: 11px;
+  background: #faf7f2;
+}
+
+.sponsorship-amount-options legend,
+.sponsorship-need-options legend {
+  padding: 0 5px;
+  color: #40382f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sponsorship-pix-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px;
+  border: 1px solid #e5dec9;
+  border-radius: 8px;
+  background: #fffdf7;
+}
+
+.sponsorship-pix-key span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: #51493f;
+  font-size: 10px;
+}
+
+.sponsorship-pix-key code {
+  overflow-wrap: anywhere;
+  color: #30291f;
+  font-size: 11px;
+}
+
+.sponsorship-pix-key button,
+.sponsorship-success-close {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #f5e5c4;
+  color: #75430f;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sponsorship-copy-feedback,
+.sponsorship-recurring-note,
+.sponsorship-no-pix {
+  margin: 0;
+  color: #655b4e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.sponsorship-copy-feedback {
+  color: #316a61;
+  font-weight: 800;
+}
+
+.sponsorship-recurring-note {
+  padding: 9px 10px;
+  border-radius: 7px;
+  background: #f3efe8;
+}
+
+.sponsorship-need-options > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid #e5dec9;
+  border-radius: 8px;
+  background: #fffdf7;
+  color: #51493f;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sponsorship-need-options > label.is-selected {
+  border-color: #b95d20;
+  background: #fff7e7;
+}
+
+.sponsorship-need-options input {
+  margin: 2px 0 0;
+  accent-color: #b95d20;
+}
+
+.sponsorship-field-label {
+  display: grid;
+  gap: 6px;
+  color: #40382f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sponsorship-field-label > span {
+  display: inline;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.sponsorship-field-label input,
+.sponsorship-field-label textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #e5dec9;
+  border-radius: 8px;
+  background: white;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.sponsorship-field-label textarea {
+  resize: vertical;
+}
+
+.sponsorship-error {
+  margin: 0;
+  color: #a2382d;
+  font-size: 11px;
+}
+
+.sponsorship-submit {
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #b95d20;
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.sponsorship-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sponsorship-success {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 5px 7px;
+  text-align: center;
+}
+
+.sponsorship-success-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff1d2;
+  color: #b95d20;
+  font-size: 28px;
+}
+
+.sponsorship-success > p:not(.section-eyebrow) {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.sponsorship-success > a {
+  display: inline-flex;
+  gap: 7px;
+  padding: 11px 15px;
+  border-radius: 8px;
+  background: #316a61;
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@media (max-width: 500px) {
+  .sponsorship-modal {
+    padding: 22px 16px;
+  }
+
+  .sponsorship-modal h2 {
+    font-size: 22px;
+  }
+}
